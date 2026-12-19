@@ -910,10 +910,10 @@ function isBoundary(before, punct, rest) {
   return true;
 }
 function splitParagraph(p) {
-  var res = [], start = 0, re = /[.!?…]+["“”»«'’)\]]*(\s+|$)/g, m;
+  var res = [], start = 0, re = /[.!?…]+(?:\s[»”])?["“”»«'’)\]]*(\s+|$)/g, m;
   while ((m = re.exec(p)) !== null) {
     var end = m.index + m[0].length;
-    var punct = m[0].replace(/["“”»«'’)\]\s]+$/, '');
+    var punct = m[0].replace(/[\s"“”»«'’)\]]+$/, '');
     if (isBoundary(p.slice(start, m.index), punct, p.slice(end))) {
       res.push(p.slice(start, end).trim());
       start = end;
