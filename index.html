@@ -657,12 +657,18 @@ function applyLang() {
 }
 
 function setDictLang(btn) {
+  var prevLang = dictLang, ta = $('pasteArea'), cur = ta ? ta.value.replace(/\s+/g, ' ').trim() : '';
+  // Laufende Wiedergabe sofort beenden, damit nichts mit der alten Stimme weiterliest
+  if (typeof cancelRun === 'function') { cancelRun(); if (typeof setRunning === 'function') setRunning(false); }
   dictLang = btn.getAttribute('data-lang');
   tessLang = btn.getAttribute('data-tess');
   store.set('dDictLang', dictLang);
   document.querySelectorAll('.lang-btn').forEach(function(b) {
     b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
   });
+  // Steht noch der Beispieltext der alten Sprache (oder nichts) im Feld, den der neuen Sprache einsetzen
+  var oldSample = (SAMPLES[prevLang] || '').replace(/\s+/g, ' ').trim();
+  if (ta && prevLang !== dictLang && (cur === '' || cur === oldSample)) { loadSample(); }
   sentences.forEach(refreshSpoken);
   if ($('sentenceList')) { $('sentenceList').setAttribute('lang', dictLang); }
   buildVoiceSelect();
