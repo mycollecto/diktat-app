@@ -397,6 +397,7 @@ var L = {
     ocrEmpty: 'Kein Text erkannt. Bitte manuell eingeben.',
     ocrLoadErr: 'Texterkennung konnte nicht geladen werden. Internet nötig – oder Text mit der Kamera-App kopieren.',
     ocrErr: function(e){ return 'Fehler: '+e; },
+    ocrReadErr: 'Das Foto konnte nicht gelesen werden. Bitte noch einmal aufnehmen oder auswählen.',
     noText: 'Bitte zuerst einen Text eingeben.',
     noTts: 'Dieses Gerät oder dieser Browser kann nicht vorlesen. Bitte Safari (iPhone/iPad), Chrome (Android/PC) oder Edge verwenden.',
     installHint: 'Tipp: Teilen → „Zum Home-Bildschirm“ zum Installieren.',
@@ -447,6 +448,7 @@ var L = {
     ocrEmpty: 'No text found. Please enter manually.',
     ocrLoadErr: 'Could not load text recognition. Internet needed - or copy the text with your Camera app.',
     ocrErr: function(e){ return 'Error: '+e; },
+    ocrReadErr: 'The photo could not be read. Please take or choose it again.',
     noText: 'Please enter a text first.',
     noTts: 'This device or browser cannot read aloud. Please use Safari (iPhone/iPad), Chrome (Android/PC) or Edge.',
     installHint: 'Tip: Share → "Add to Home Screen" to install.',
@@ -756,15 +758,25 @@ function loadScript(src) {
 }
 
 function handlePhoto(e) {
-  var file = e.target.files[0];
+  var input = e.target, file = input.files[0];
   if (!file) return;
-  var preview = $('photoPreview');
-  if (preview.getAttribute('data-url')) URL.revokeObjectURL(preview.getAttribute('data-url'));
-  var url = URL.createObjectURL(file);
-  preview.src = url; preview.setAttribute('data-url', url);
-  preview.style.display = 'block';
-  runOCR(file);
-  e.target.value = '';
+  // Android: Die Datei ist nur gueltig, solange das Eingabefeld sie haelt. Erst in den Speicher kopieren, dann weiterarbeiten.
+  var fr = new FileReader();
+  fr.onload = function() {
+    var blob = new Blob([fr.result], { type: file.type || 'image/jpeg' });
+    var preview = $('photoPreview');
+    if (preview.getAttribute('data-url')) URL.revokeObjectURL(preview.getAttribute('data-url'));
+    var url = URL.createObjectURL(blob);
+    preview.src = url; preview.setAttribute('data-url', url);
+    preview.style.display = 'block';
+    runOCR(blob);
+  };
+  fr.onerror = function() {
+    var st = $('ocrStatus'); $('ocrWrap').style.display = 'block';
+    st.classList.add('err'); st.textContent = L[uiLang].ocrErr(L[uiLang].ocrReadErr);
+  };
+  fr.readAsArrayBuffer(file);
+  setTimeout(function() { input.value = ''; }, 0);
 }
 
 // Foto aufbereiten: Schatten herausrechnen, binarisieren, Papierrauschen entfernen.

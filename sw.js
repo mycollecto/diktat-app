@@ -2,7 +2,7 @@
 // HTML: zuerst Netzwerk (immer aktuell), bei Offline aus dem Cache.
 // Schriften, Icons: Cache zuerst (ändern sich nie).
 // Bei neuer Version CACHE hochzählen, dann werden alte Caches gelöscht.
-var CACHE = 'diktat-v2.1';
+var CACHE = 'diktat-v2.2';
 var ASSETS = [
   './', './index.html', './manifest.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon.svg', './icons/favicon.svg', './icons/apple-touch-icon.png',
