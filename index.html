@@ -260,7 +260,7 @@ select{width:100%;padding:10px;min-height:44px;background:var(--bg);border:1.5px
         <div class="card-title" id="lPlayback">Wiedergabe</div>
         <div class="setting-row">
           <label for="speedSlider"><span aria-hidden="true">🐢</span> <span id="lTempo">Tempo</span></label>
-          <input type="range" id="speedSlider" min="0.5" max="1.2" step="0.05" value="0.7">
+          <input type="range" id="speedSlider" min="0.5" max="1.2" step="0.05" value="0.85">
           <span class="setting-val" id="speedVal">0.70x</span>
         </div>
         <div class="setting-col">
@@ -481,13 +481,13 @@ var SAMPLES = {
 
 // ── STATE ─────────────────────────────────────────────
 var TIME_SCALE = 1;                 // nur für Tests
-var CHUNK_GAP  = 320;               // Atempause zwischen Sinnschritten (ms)
+var CHUNK_GAP  = 200;               // Atempause zwischen Sinnschritten (ms)
 var MAX_SAVED  = 20;
 var hasTTS = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
 
 var uiLang = 'de', dictLang = 'de-DE', tessLang = 'deu';
 var sentences = [], currentIdx = -1;
-var rate = 0.7, repeats = 3, writePause = 4500, secPerWord = 0.6;
+var rate = 0.85, repeats = 3, writePause = 4500, secPerWord = 0.6;
 var punctOn = true, hideMode = false, introOn = true, autoPause = true;
 var running = false, runId = 0, waiters = [], lastUtter = null, wakeLock = null, deferredInstall = null;
 
@@ -502,7 +502,7 @@ window.addEventListener('DOMContentLoaded', function() {
   uiLang     = store.get('dUiLang', 'de') === 'en' ? 'en' : 'de';
   dictLang   = store.get('dDictLang', 'de-DE');
   if (!PUNCT[dictLang]) dictLang = 'de-DE';
-  rate       = parseFloat(store.get('dRate', '0.7')) || 0.7;
+  rate       = parseFloat(store.get('dRate', '0.85')) || 0.85;
   repeats    = parseInt(store.get('dRep', '3'), 10) || 3;
   writePause = parseInt(store.get('dPause', '4500'), 10) || 4500;
   secPerWord = parseFloat(store.get('dSpw', '0.6')) || 0.6;
