@@ -397,6 +397,7 @@ var L = {
     ocrEmpty: 'Kein Text erkannt. Bitte manuell eingeben.',
     ocrLoadErr: 'Texterkennung konnte nicht geladen werden. Internet nötig – oder Text mit der Kamera-App kopieren.',
     ocrErr: function(e){ return 'Fehler: '+e; },
+    langSwitched: function(n){ return 'Sprache automatisch auf ' + n + ' gestellt, passend zum Text.'; },
     ocrReadErr: 'Das Foto konnte nicht gelesen werden. Bitte noch einmal aufnehmen oder auswählen.',
     noText: 'Bitte zuerst einen Text eingeben.',
     noTts: 'Dieses Gerät oder dieser Browser kann nicht vorlesen. Bitte Safari (iPhone/iPad), Chrome (Android/PC) oder Edge verwenden.',
@@ -448,6 +449,7 @@ var L = {
     ocrEmpty: 'No text found. Please enter manually.',
     ocrLoadErr: 'Could not load text recognition. Internet needed - or copy the text with your Camera app.',
     ocrErr: function(e){ return 'Error: '+e; },
+    langSwitched: function(n){ return 'Language set to ' + n + ' automatically to match the text.'; },
     ocrReadErr: 'The photo could not be read. Please take or choose it again.',
     noText: 'Please enter a text first.',
     noTts: 'This device or browser cannot read aloud. Please use Safari (iPhone/iPad), Chrome (Android/PC) or Edge.',
@@ -1202,8 +1204,44 @@ function makeSentence(text, newPara, verse) {
   return s;
 }
 
+// ── SPRACHERKENNUNG (Stoppwörter) ─────────────────────
+var STOPW = {
+  'de-DE': 'der die das und ist nicht ein eine einen einem einer ich du er sie es wir ihr mit von zu den dem des auf für auch sich im am als wie wenn aber oder war hat haben wird wurde noch nur schon dann dass daß bei nach aus um zum zur mein dein sein unser was wer wo hund haus',
+  'en-US': 'the and is are was were of to in that it you he she we they with for not on as at this but have has had be by from or an his her our their which what when there will would can could said one all my your',
+  'fr-FR': 'le la les un une des et est sont ne pas que qui dans pour sur avec au aux du de nous vous il elle ils elles je tu mon ma mes ce cette ces mais ou où donc car très plus été avait avons chaque fois chien',
+  'es-ES': 'el la los las un una unos unas y es son no que en de del con por para se su sus al lo como pero más muy fue era hemos tiene tienen nuestro nuestra este esta esto yo tú él ella nosotros perro',
+  'it-IT': 'il lo la i gli le un una uno e è sono non che in di del della con per su si suo suoi al come ma più molto era abbiamo ha hanno nostro nostra questo questa io tu lui lei noi cane'
+};
+var STOPSET = (function() {
+  var o = {}; for (var k in STOPW) { o[k] = {}; STOPW[k].split(' ').forEach(function(w) { o[k][w] = 1; }); } return o;
+})();
+var LANGNAME = { 'de-DE': 'Deutsch', 'en-US': 'English', 'fr-FR': 'Français', 'es-ES': 'Español', 'it-IT': 'Italiano' };
+// Gibt den Sprachcode zurueck, wenn der Text eindeutig in einer der Sprachen geschrieben ist, sonst ''.
+function detectLang(text) {
+  var words = (text.toLowerCase().match(/[a-zàâäçéèêëîïôöùûüßñáíóúãõìò]+/g)) || [];
+  if (words.length < 6) return '';
+  var sc = {}, k, i;
+  for (k in STOPSET) sc[k] = 0;
+  for (i = 0; i < words.length; i++) { for (k in STOPSET) { if (STOPSET[k][words[i]]) sc[k]++; } }
+  if (/[äöüß]/.test(text.toLowerCase())) sc['de-DE'] += 2;
+  if (/[ñ¿¡]/.test(text)) sc['es-ES'] += 2;
+  if (/[çœ]|\b[ld]'/.test(text.toLowerCase())) sc['fr-FR'] += 1;
+  var best = '', b1 = 0, b2 = 0;
+  for (k in sc) { if (sc[k] > b1) { b2 = b1; b1 = sc[k]; best = k; } else if (sc[k] > b2) { b2 = sc[k]; } }
+  // genug Treffer und deutlicher Abstand zur zweitbesten Sprache
+  if (b1 < 3 || b1 < b2 * 1.6 + 1) return '';
+  return best;
+}
+
 function parseSentences(raw) {
   stopDiktat(true);
+  // Sprache pruefen: Passt der Text eindeutig zu einer anderen Sprache als der gewaehlten, automatisch umstellen
+  var langNote = '';
+  var det0 = detectLang(raw);
+  if (det0 && det0 !== dictLang) {
+    var lb = document.querySelector('.lang-btn[data-lang="' + det0 + '"]');
+    if (lb) { setDictLang(lb); langNote = L[uiLang].langSwitched(LANGNAME[det0]); }
+  }
   sentences = splitSentences(normalizeText(raw)).map(function(x) { return makeSentence(x.text, x.newPara, x.verse); });
   if (!sentences.length) { alert(L[uiLang].noText); return; }
   sentences[sentences.length - 1].last = true;
@@ -1212,7 +1250,7 @@ function parseSentences(raw) {
   $('playerEmpty').style.display = 'none';
   $('playerContent').style.display = 'block';
   setProgress(0);
-  $('playerStatus').textContent = L[uiLang].ready;
+  $('playerStatus').textContent = L[uiLang].ready + (langNote ? ' ' + langNote : '');
   currentIdx = -1;
   setRunning(false);
   updateVoiceInfo();
