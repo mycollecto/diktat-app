@@ -1,17 +1,21 @@
 {
-  "name": "DiktatApp",
-  "short_name": "Diktat",
-  "description": "Automatisches Diktat für die Schule – Text einfügen oder fotografieren",
+  "id": "/diktat-app/",
+  "name": "Diktat-App für die Schule",
+  "short_name": "Diktat-App",
+  "description": "Selbstdiktat für die Schule: Text einfügen oder fotografieren, die App liest satzweise vor.",
+  "lang": "de",
+  "dir": "ltr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#fdf8f0",
   "theme_color": "#2d6a4f",
-  "orientation": "portrait",
+  "categories": ["education", "productivity"],
   "icons": [
-    {
-      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='32' fill='%232d6a4f'/><text x='96' y='130' font-size='100' text-anchor='middle'>🎙️</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ]
 }

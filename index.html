@@ -2,793 +2,1284 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diktat-App für die Schule</title>
+<meta name="description" content="Diktat-App für die Schule: Text einfügen oder fotografieren, die App liest das Diktat in Sinnschritten vor – mit Satzzeichen, Wiederholungen und Schreibpausen. Kostenlos, ohne Anmeldung, direkt im Browser.">
+<meta name="theme-color" content="#2d6a4f" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14201b" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Diktat-App">
-<meta name="theme-color" content="#2d6a4f">
 <link rel="manifest" href="manifest.json">
-<title>Diktat-App für die Schule</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="canonical" href="https://mycollecto.github.io/diktat-app/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:site_name" content="Diktat-App">
+<meta property="og:title" content="Diktat-App für die Schule">
+<meta property="og:description" content="Selbstdiktat zum Üben: Text einfügen oder fotografieren, die App liest vor. Kostenlos und ohne Anmeldung.">
+<meta property="og:url" content="https://mycollecto.github.io/diktat-app/">
+<meta property="og:image" content="https://mycollecto.github.io/diktat-app/icons/icon-512.png">
+<meta name="twitter:card" content="summary">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Diktat-App für die Schule","url":"https://mycollecto.github.io/diktat-app/","applicationCategory":"EducationalApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and the Web Speech API (speechSynthesis)","inLanguage":["de","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Web-App für Selbstdiktate: Text einfügen oder fotografieren, die App liest satzweise in Sinnschritten vor."}
+</script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Mono:wght@400;500&display=swap');
+@font-face{font-family:'Lora';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/lora-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Lora';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/lora-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/dm-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/dm-mono-latin-500-normal.woff2) format('woff2')}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --green:#2d6a4f;--greenl:#52b788;--greenbg:#e8f5ee;
-  --yellow:#f4d35e;--red:#c9184a;--bg:#fdf8f0;
-  --paper:#fffef9;--ink:#1a1a2e;--muted:#888;--rule:#d4c5a9;
+  --brand:#2d6a4f;--brand-d:#245a40;--brand-ink:#2d6a4f;--greenl:#52b788;--greenbg:#e8f5ee;
+  --yellow:#f4d35e;--yellow-ink:#5a4a00;--red:#c9184a;--bg:#fdf8f0;
+  --paper:#fffef9;--ink:#1a1a2e;--muted:#6b6b6b;--rule:#d4c5a9;--hover:#f0ebe0;--track:#e0d8cc;
   --safe-top:env(safe-area-inset-top,0px);
   --safe-bot:env(safe-area-inset-bottom,0px);
+  --serif:'Lora',Georgia,'Times New Roman',serif;
+  --mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
 }
-html,body{height:100%;width:100%;background:var(--bg);font-family:'Lora',Georgia,serif;color:var(--ink);overflow:hidden}
-#app{display:flex;flex-direction:column;height:100%;width:100%}
+@media (prefers-color-scheme:dark){
+  :root{
+    --brand:#2d6a4f;--brand-d:#357c5d;--brand-ink:#8fd6ae;--greenl:#52b788;--greenbg:#16302a;
+    --bg:#10161a;--paper:#1a2227;--ink:#ece8de;--muted:#a3a99f;--rule:#35403f;--hover:#232d31;--track:#2b3638;
+    color-scheme:dark;
+  }
+}
+html,body{height:100%;width:100%;background:var(--bg);font-family:var(--serif);color:var(--ink);overflow:hidden;-webkit-text-size-adjust:100%}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;width:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--greenl);outline-offset:2px}
 
-.topbar{background:var(--green);color:#fff;padding:calc(var(--safe-top) + 12px) 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,.15);gap:10px}
+.topbar{background:var(--brand);color:#fff;padding:calc(var(--safe-top) + 12px) 16px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 10px rgba(0,0,0,.15);gap:10px}
 .topbar h1{font-size:1.1rem;font-weight:600}
-.topbar .sub{font-size:.7rem;opacity:.8;font-style:italic;margin-top:1px}
+.topbar .sub{font-size:.75rem;opacity:.9;font-style:italic;margin-top:1px}
 .ui-lang-toggle{display:flex;background:rgba(255,255,255,.15);border-radius:20px;overflow:hidden}
-.ui-lang-btn{padding:4px 10px;font-family:'DM Mono',monospace;font-size:.7rem;border:none;background:none;color:rgba(255,255,255,.7);cursor:pointer}
-.ui-lang-btn.active{background:rgba(255,255,255,.3);color:#fff;font-weight:500}
+.ui-lang-btn{padding:6px 12px;font-family:var(--mono);font-size:.75rem;border:none;background:none;color:rgba(255,255,255,.8);cursor:pointer;min-height:32px}
+.ui-lang-btn[aria-pressed=true]{background:rgba(255,255,255,.3);color:#fff;font-weight:500}
 
 .screens{flex:1;overflow:hidden;position:relative}
-.screen{position:absolute;inset:0;overflow-y:auto;padding:16px 16px 0;opacity:0;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .25s}
-.screen.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;padding:16px 16px 0;opacity:0;visibility:hidden;pointer-events:none;transform:translateX(20px);transition:opacity .25s,transform .25s,visibility 0s .25s;-webkit-overflow-scrolling:touch}
+.screen.active{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition:opacity .25s,transform .25s,visibility 0s}
 
 .bottom-nav{display:flex;background:var(--paper);border-top:1px solid var(--rule);padding-bottom:var(--safe-bot);flex-shrink:0}
-.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 6px;background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);gap:2px}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 0 6px;min-height:56px;background:none;border:none;cursor:pointer;font-family:var(--mono);font-size:.65rem;color:var(--muted);gap:2px}
 .nav-btn .icon{font-size:1.35rem;line-height:1}
-.nav-btn.active{color:var(--green);font-weight:500}
+.nav-btn[aria-current=page]{color:var(--brand-ink);font-weight:500}
 
 .card{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.05)}
-.card-title{font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.card-title{font-family:var(--mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
 
-.lang-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px}
-.lang-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;background:var(--paper);border:2px solid var(--rule);border-radius:10px;cursor:pointer;font-family:'DM Mono',monospace;font-size:.6rem;color:var(--muted);transition:all .2s}
+.lang-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.lang-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 2px;background:var(--paper);border:2px solid var(--rule);border-radius:10px;cursor:pointer;font-family:var(--mono);font-size:.62rem;color:var(--muted);transition:border-color .2s,background .2s}
 .lang-btn .flag{font-size:1.5rem;line-height:1}
-.lang-btn.active{border-color:var(--green);background:var(--greenbg);color:var(--green);font-weight:500}
+.lang-btn[aria-pressed=true]{border-color:var(--brand-ink);background:var(--greenbg);color:var(--brand-ink);font-weight:500}
 
 .input-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
-.method-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 12px;background:var(--paper);border:2px solid var(--rule);border-radius:12px;cursor:pointer;font-family:'Lora',serif;font-size:.85rem;color:var(--ink);transition:all .2s}
+.method-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 10px;background:var(--paper);border:2px solid var(--rule);border-radius:12px;cursor:pointer;font-size:.85rem;color:var(--ink);transition:border-color .2s,background .2s}
 .method-btn:active{border-color:var(--greenl);background:var(--greenbg)}
-.method-btn .icon{font-size:2.2rem}
-textarea#pasteArea{width:100%;min-height:140px;font-family:'Lora',serif;font-size:.95rem;line-height:1.6;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:12px;resize:vertical;outline:none}
+.method-btn .icon{font-size:2rem}
+textarea#pasteArea{width:100%;min-height:150px;font-size:1rem;line-height:1.6;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;padding:12px;resize:vertical;outline:none}
 textarea#pasteArea:focus{border-color:var(--greenl)}
+.text-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;font-family:var(--mono);font-size:.7rem;color:var(--muted);min-height:28px}
+.link-btn{background:none;border:none;color:var(--brand-ink);font-family:var(--mono);font-size:.72rem;cursor:pointer;text-decoration:underline;padding:6px 4px}
 #photoPreview{width:100%;border-radius:8px;margin-bottom:10px;display:none;max-height:200px;object-fit:cover}
-.ocr-status{font-family:'DM Mono',monospace;font-size:.75rem;color:var(--green);text-align:center;min-height:1.2rem;margin-bottom:8px}
-.progress-ocr{height:4px;background:#e0d8cc;border-radius:2px;margin-bottom:8px;overflow:hidden;display:none}
+.ocr-status{font-family:var(--mono);font-size:.75rem;color:var(--brand-ink);text-align:center;min-height:1.2rem;margin-bottom:8px}
+.ocr-status.err{color:var(--red)}
+.ocr-status:empty{min-height:0;margin:0}
+.progress-ocr{height:4px;background:var(--track);border-radius:2px;margin-bottom:8px;overflow:hidden;display:none}
 .progress-ocr-fill{height:100%;background:var(--greenl);border-radius:2px;transition:width .3s;width:0}
-.btn-primary{width:100%;padding:14px;background:var(--green);color:#fff;border:none;border-radius:10px;font-family:'Lora',serif;font-size:1rem;font-weight:600;cursor:pointer;letter-spacing:.02em;margin-bottom:0}
-.btn-primary:active{background:#245a40}
-.btn-secondary{width:100%;padding:11px;background:transparent;color:var(--green);border:1.5px solid var(--green);border-radius:10px;font-family:'Lora',serif;font-size:.9rem;cursor:pointer;margin-top:8px}
+.btn-primary{width:100%;padding:14px;background:var(--brand);color:#fff;border:none;border-radius:10px;font-size:1rem;font-weight:600;cursor:pointer;letter-spacing:.02em;min-height:48px}
+.btn-primary:active{background:var(--brand-d)}
+.btn-secondary{width:100%;padding:11px;background:transparent;color:var(--brand-ink);border:1.5px solid var(--brand-ink);border-radius:10px;font-size:.9rem;cursor:pointer;margin-top:8px;min-height:44px}
 .btn-secondary:active{background:var(--greenbg)}
+.btn-secondary:disabled{opacity:.45;cursor:not-allowed}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 #inputFileHidden{display:none}
 
-.player-empty{text-align:center;padding:40px 20px;color:var(--muted);font-style:italic;font-size:.9rem}
-.progress-wrap{height:5px;background:#e0d8cc;border-radius:3px;margin-bottom:12px;overflow:hidden}
-.progress-fill{height:100%;background:var(--greenl);border-radius:3px;transition:width .4s;width:0}
-.player-status{font-family:'DM Mono',monospace;font-size:.78rem;color:var(--green);text-align:center;min-height:1.1rem;margin-bottom:8px}
-.voice-info{font-family:'DM Mono',monospace;font-size:.65rem;color:var(--muted);text-align:center;margin-bottom:10px}
+.saved-item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--rule)}
+.saved-item:first-of-type{border-top:none}
+.saved-item .t{flex:1;min-width:0;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.saved-item button{background:none;border:1.5px solid var(--rule);border-radius:8px;padding:6px 10px;min-height:36px;cursor:pointer;font-family:var(--mono);font-size:.7rem;color:var(--brand-ink)}
+.saved-item button.del{color:var(--red)}
 
-.player-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
-.ctrl-btn{padding:12px 6px;border:none;border-radius:10px;font-family:'Lora',serif;font-size:.85rem;cursor:pointer;transition:all .2s;text-align:center}
+.player-empty{text-align:center;padding:40px 20px;color:var(--muted);font-style:italic;font-size:.9rem}
+.progress-wrap{height:6px;background:var(--track);border-radius:3px;margin-bottom:12px;overflow:hidden}
+.progress-fill{height:100%;background:var(--greenl);border-radius:3px;transition:width .4s;width:0}
+.player-status{font-family:var(--mono);font-size:.8rem;color:var(--brand-ink);text-align:center;min-height:1.2rem;margin-bottom:8px}
+.voice-info{font-family:var(--mono);font-size:.68rem;color:var(--muted);text-align:center;margin-bottom:10px}
+
+.player-controls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.ctrl-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px 4px;min-height:58px;border:none;border-radius:10px;font-size:.78rem;cursor:pointer;transition:transform .15s,opacity .2s;text-align:center}
+.ctrl-btn .g{font-size:1.25rem;line-height:1}
 .ctrl-btn:active{transform:scale(.96)}
-.ctrl-btn.start{background:var(--green);color:#fff;font-weight:600}
-.ctrl-btn.repeat{background:var(--yellow);color:#5a4a00}
+.ctrl-btn.start{background:var(--brand);color:#fff;font-weight:600}
+.ctrl-btn.repeat{background:var(--yellow);color:var(--yellow-ink)}
+.ctrl-btn.next{background:var(--greenbg);color:var(--brand-ink);border:1.5px solid var(--greenl)}
 .ctrl-btn.stop{background:var(--red);color:#fff}
 .ctrl-btn:disabled{opacity:.35;cursor:not-allowed}
 
-.hide-row{display:flex;align-items:center;justify-content:space-between;padding:8px 4px;margin-bottom:10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.hide-row-label{font-size:.85rem}
-.toggle{width:44px;height:24px;background:var(--rule);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
-.toggle.on{background:var(--green)}
-.toggle::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
-.toggle.on::after{transform:translateX(20px)}
+.hide-row,.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hide-row{padding:8px 4px;margin-bottom:10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.hide-row-label,.toggle-row span{font-size:.9rem}
+.toggle{width:46px;height:26px;background:var(--rule);border:none;border-radius:13px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.toggle[aria-checked=true]{background:var(--brand)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.toggle[aria-checked=true]::after{transform:translateX(20px)}
+.toggle-row{margin-bottom:14px}
 
 .sentence-list{list-style:none;margin-bottom:14px;display:flex;flex-direction:column;gap:6px}
-.sentence-list li{padding:10px 12px;border-radius:8px;border-left:3px solid transparent;font-size:.93rem;line-height:1.55;transition:background .25s,border-color .25s;cursor:pointer}
-.sentence-list li:hover{background:#f0ebe0}
+.sentence-list li{padding:10px 12px;border-radius:8px;border-left:3px solid transparent;font-size:.95rem;line-height:1.55;transition:background .25s,border-color .25s;cursor:pointer}
+.sentence-list li:hover{background:var(--hover)}
 .sentence-list li.active{background:var(--greenbg);border-left-color:var(--greenl)}
-.sentence-list li.done{color:#bbb}
-.sentence-list.hide-mode li{filter:blur(6px);user-select:none;cursor:default;background:#f0ebe0}
-.sentence-list.hide-mode li:hover{background:#f0ebe0}
-.s-badge{display:inline-block;font-family:'DM Mono',monospace;font-size:.6rem;background:var(--yellow);color:#5a4a00;border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:middle;min-width:32px;text-align:center}
+.sentence-list li.done{color:var(--muted)}
+.sentence-list.hide-mode li{filter:blur(6px);user-select:none;-webkit-user-select:none;cursor:default;background:var(--hover)}
+.s-badge{display:inline-block;font-family:var(--mono);font-size:.62rem;background:var(--yellow);color:var(--yellow-ink);border-radius:3px;padding:1px 5px;margin-left:5px;vertical-align:middle;min-width:32px;text-align:center}
+.s-badge:empty{display:none}
 
 .setting-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.setting-row label{font-family:'DM Mono',monospace;font-size:.72rem;color:var(--muted);min-width:70px}
-.setting-row input[type=range]{flex:1;accent-color:var(--green)}
-.setting-val{font-family:'DM Mono',monospace;font-size:.8rem;color:var(--green);min-width:38px;text-align:right}
-.repeat-btns{display:flex;gap:8px}
-.rep-btn{flex:1;padding:9px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);font-family:'DM Mono',monospace;font-size:.8rem;cursor:pointer;text-align:center;color:var(--ink)}
-.rep-btn.active{background:var(--green);color:#fff;border-color:var(--green)}
-.toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.toggle-row span{font-size:.88rem}
-.info-box{background:var(--greenbg);border:1px solid var(--greenl);border-radius:8px;padding:12px;font-size:.82rem;line-height:1.6;color:var(--green);margin-bottom:12px}
+.setting-row label{font-family:var(--mono);font-size:.74rem;color:var(--muted);min-width:78px}
+.setting-row input[type=range]{flex:1;accent-color:var(--brand);min-height:32px}
+.setting-val{font-family:var(--mono);font-size:.8rem;color:var(--brand-ink);min-width:44px;text-align:right}
+.setting-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin-bottom:14px}
+.setting-col>label{font-family:var(--mono);font-size:.74rem;color:var(--muted)}
+.repeat-btns{display:flex;gap:8px;width:100%}
+.rep-btn{flex:1;padding:9px;min-height:40px;border:1.5px solid var(--rule);border-radius:8px;background:var(--paper);font-family:var(--mono);font-size:.82rem;cursor:pointer;text-align:center;color:var(--ink)}
+.rep-btn[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+select{width:100%;padding:10px;min-height:44px;background:var(--bg);border:1.5px solid var(--rule);border-radius:8px;font-size:.88rem}
+.info-box{background:var(--greenbg);border:1px solid var(--greenl);border-radius:8px;padding:12px;font-size:.84rem;line-height:1.6;color:var(--brand-ink);margin-bottom:12px}
 .info-box strong{display:block;margin-bottom:4px}
+.info-box a{color:inherit}
+.warn-box{background:#fdecea;border:1px solid var(--red);color:#7a0c2b;border-radius:8px;padding:12px;font-size:.85rem;line-height:1.5;margin-bottom:14px;display:none}
 .screen-pad{height:16px}
+.install-hint{background:var(--greenbg);border:1px solid var(--greenl);border-radius:8px;padding:10px 12px;font-size:.82rem;line-height:1.5;color:var(--brand-ink);margin-bottom:12px;display:none;align-items:center;gap:10px;justify-content:space-between}
+.install-hint button{background:none;border:none;font-size:1.2rem;cursor:pointer;color:inherit;min-width:36px;min-height:36px}
 .screen::-webkit-scrollbar{width:3px}
 .screen::-webkit-scrollbar-thumb{background:var(--rule);border-radius:2px}
-.install-hint{background:var(--greenbg);border:1px solid var(--greenl);border-radius:8px;padding:10px 12px;font-size:.8rem;line-height:1.5;color:var(--green);margin-bottom:12px;display:none}
+.meta-links{font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:2}
+.meta-links a{color:var(--brand-ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div id="app">
 
-  <div class="topbar">
+  <header class="topbar">
     <div>
-      <h1>🎙 Diktat-App</h1>
+      <h1><span aria-hidden="true">🎙</span> Diktat-App</h1>
       <div class="sub" id="topSub">für die Schule</div>
     </div>
-    <div class="ui-lang-toggle">
-      <button class="ui-lang-btn active" onclick="setUiLang('de')">DE</button>
-      <button class="ui-lang-btn"        onclick="setUiLang('en')">EN</button>
+    <div class="ui-lang-toggle" role="group" aria-label="Sprache der Oberfläche / Interface language">
+      <button type="button" class="ui-lang-btn" data-ui="de" aria-pressed="true" lang="de">DE</button>
+      <button type="button" class="ui-lang-btn" data-ui="en" aria-pressed="false" lang="en">EN</button>
     </div>
-  </div>
+  </header>
 
-  <div class="screens">
+  <main class="screens" id="main">
 
     <!-- TEXT -->
-    <div class="screen active" id="s0">
-      <div class="install-hint" id="installHint"></div>
+    <section class="screen active" id="s0">
+      <noscript><div class="info-box">Diese App braucht JavaScript. / This app needs JavaScript.</div></noscript>
+      <div class="warn-box" id="noTtsBox" role="alert"></div>
+      <div class="install-hint" id="installHint"><span id="installHintText"></span><button type="button" id="installHintClose" aria-label="Schließen">✕</button></div>
+
       <div class="card">
         <div class="card-title" id="lDictLang">Diktat-Sprache</div>
-        <div class="lang-grid">
-          <button class="lang-btn active" data-lang="de-DE" data-tess="deu" onclick="setDictLang(this)"><span class="flag">🇩🇪</span><span>Deutsch</span></button>
-          <button class="lang-btn" data-lang="en-US" data-tess="eng" onclick="setDictLang(this)"><span class="flag">🇬🇧</span><span>English</span></button>
-          <button class="lang-btn" data-lang="fr-FR" data-tess="fra" onclick="setDictLang(this)"><span class="flag">🇫🇷</span><span>Francais</span></button>
-          <button class="lang-btn" data-lang="es-ES" data-tess="spa" onclick="setDictLang(this)"><span class="flag">🇪🇸</span><span>Espanol</span></button>
-          <button class="lang-btn" data-lang="it-IT" data-tess="ita" onclick="setDictLang(this)"><span class="flag">🇮🇹</span><span>Italiano</span></button>
+        <div class="lang-grid" role="group" aria-labelledby="lDictLang">
+          <button type="button" class="lang-btn" data-lang="de-DE" data-tess="deu" aria-pressed="true"><span class="flag" aria-hidden="true">🇩🇪</span><span>Deutsch</span></button>
+          <button type="button" class="lang-btn" data-lang="en-US" data-tess="eng" aria-pressed="false"><span class="flag" aria-hidden="true">🇬🇧</span><span>English</span></button>
+          <button type="button" class="lang-btn" data-lang="fr-FR" data-tess="fra" aria-pressed="false"><span class="flag" aria-hidden="true">🇫🇷</span><span>Français</span></button>
+          <button type="button" class="lang-btn" data-lang="es-ES" data-tess="spa" aria-pressed="false"><span class="flag" aria-hidden="true">🇪🇸</span><span>Español</span></button>
+          <button type="button" class="lang-btn" data-lang="it-IT" data-tess="ita" aria-pressed="false"><span class="flag" aria-hidden="true">🇮🇹</span><span>Italiano</span></button>
         </div>
       </div>
+
       <div class="card">
         <div class="card-title" id="lEnterText">Text eingeben</div>
         <div class="input-methods">
-          <button class="method-btn" onclick="document.getElementById('pasteArea').focus()">
-            <span class="icon">📋</span><span id="lPasteBtn">Eintippen &amp; Einfugen</span>
+          <button type="button" class="method-btn" id="btnPaste">
+            <span class="icon" aria-hidden="true">📋</span><span id="lPasteBtn">Eintippen &amp; Einfügen</span>
           </button>
-          <button class="method-btn" onclick="document.getElementById('inputFileHidden').click()">
-            <span class="icon">📷</span><span id="lPhotoBtn">Foto aufnehmen</span>
+          <button type="button" class="method-btn" id="btnPhoto">
+            <span class="icon" aria-hidden="true">📷</span><span id="lPhotoBtn">Foto / Bild</span>
           </button>
         </div>
-        <input type="file" id="inputFileHidden" accept="image/*" capture="environment">
-        <img id="photoPreview" alt="Preview">
+        <input type="file" id="inputFileHidden" accept="image/*" aria-hidden="true" tabindex="-1">
+        <img id="photoPreview" alt="">
         <div class="progress-ocr" id="ocrWrap"><div class="progress-ocr-fill" id="ocrFill"></div></div>
-        <div class="ocr-status" id="ocrStatus"></div>
+        <div class="ocr-status" id="ocrStatus" role="status" aria-live="polite"></div>
         <div class="info-box" id="cameraHint" style="margin-bottom:10px"></div>
-        <textarea id="pasteArea" id="lPlaceholder"></textarea>
+        <textarea id="pasteArea" aria-label="Diktat-Text" autocapitalize="sentences" spellcheck="false"></textarea>
+        <div class="text-meta"><span id="textCount" aria-live="polite"></span><button type="button" class="link-btn" id="btnClear">Leeren</button></div>
       </div>
-      <button class="btn-primary" onclick="loadText()" id="lStartBtn">Diktat starten &rarr;</button>
-      <button class="btn-secondary" onclick="loadSample()" id="lSampleBtn">Beispieltext laden</button>
+
+      <button type="button" class="btn-primary" id="lStartBtn">Diktat starten →</button>
+      <div class="row2">
+        <button type="button" class="btn-secondary" id="lSampleBtn">Beispieltext laden</button>
+        <button type="button" class="btn-secondary" id="lSaveBtn">Text speichern</button>
+      </div>
+
+      <div class="card" id="savedCard" style="display:none;margin-top:14px">
+        <div class="card-title" id="lSavedTitle">Gespeicherte Texte</div>
+        <div id="savedList"></div>
+      </div>
       <div class="screen-pad"></div>
-    </div>
+    </section>
 
     <!-- PLAYER -->
-    <div class="screen" id="s1">
-      <div id="playerEmpty" class="player-empty">
-        <span id="lPlayerEmpty">← Text eingeben und Diktat starten drucken</span>
-      </div>
+    <section class="screen" id="s1">
+      <div id="playerEmpty" class="player-empty"><span id="lPlayerEmpty">← Text eingeben und Diktat starten drücken</span></div>
       <div id="playerContent" style="display:none">
-        <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
-        <div class="player-status" id="playerStatus"></div>
+        <div class="progress-wrap" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="player-status" id="playerStatus" role="status" aria-live="polite"></div>
         <div class="voice-info" id="voiceInfo"></div>
         <div class="player-controls">
-          <button class="ctrl-btn start" id="btnStart" onclick="startDiktat()" id="lBtnStart">&#9654; Start</button>
-          <button class="ctrl-btn repeat" id="btnRepeat" onclick="repeatCurrent()" disabled id="lBtnRepeat">&#8629; Wdh.</button>
-          <button class="ctrl-btn stop" id="btnStop" onclick="stopDiktat()" disabled id="lBtnStop">&#9209; Stop</button>
+          <button type="button" class="ctrl-btn start" id="btnStart"><span class="g" aria-hidden="true">▶</span><span id="lBtnStart">Start</span></button>
+          <button type="button" class="ctrl-btn repeat" id="btnRepeat" disabled><span class="g" aria-hidden="true">↻</span><span id="lBtnRepeat">Wdh.</span></button>
+          <button type="button" class="ctrl-btn next" id="btnNext" disabled><span class="g" aria-hidden="true">⏭</span><span id="lBtnNext">Weiter</span></button>
+          <button type="button" class="ctrl-btn stop" id="btnStop" disabled><span class="g" aria-hidden="true">⏹</span><span id="lBtnStop">Stop</span></button>
         </div>
         <div class="hide-row">
-          <span class="hide-row-label">🙈 <span id="lHideLabel">Text verbergen</span></span>
-          <div class="toggle" id="hideToggle" onclick="toggleHide()"></div>
+          <span class="hide-row-label"><span aria-hidden="true">🙈</span> <span id="lHideLabel">Text verbergen</span></span>
+          <button type="button" class="toggle" id="hideToggle" role="switch" aria-checked="false" aria-labelledby="lHideLabel"></button>
         </div>
         <ol class="sentence-list" id="sentenceList"></ol>
       </div>
       <div class="screen-pad"></div>
-    </div>
+    </section>
 
     <!-- SETTINGS -->
-    <div class="screen" id="s2">
+    <section class="screen" id="s2">
       <div class="card">
         <div class="card-title" id="lPlayback">Wiedergabe</div>
         <div class="setting-row">
-          <label>🐢 <span id="lTempo">Tempo</span></label>
+          <label for="speedSlider"><span aria-hidden="true">🐢</span> <span id="lTempo">Tempo</span></label>
           <input type="range" id="speedSlider" min="0.5" max="1.2" step="0.05" value="0.7">
           <span class="setting-val" id="speedVal">0.70x</span>
         </div>
-        <div class="setting-row" style="flex-direction:column;align-items:flex-start;gap:6px">
+        <div class="setting-col">
           <label id="lRepeats">Wiederholungen</label>
-          <div class="repeat-btns">
-            <button class="rep-btn" onclick="setRepeat(1)">1x</button>
-            <button class="rep-btn" onclick="setRepeat(2)">2x</button>
-            <button class="rep-btn active" onclick="setRepeat(3)">3x</button>
-            <button class="rep-btn" onclick="setRepeat(4)">4x</button>
+          <div class="repeat-btns" role="group" aria-labelledby="lRepeats">
+            <button type="button" class="rep-btn" data-rep="1" aria-pressed="false">1x</button>
+            <button type="button" class="rep-btn" data-rep="2" aria-pressed="false">2x</button>
+            <button type="button" class="rep-btn" data-rep="3" aria-pressed="true">3x</button>
+            <button type="button" class="rep-btn" data-rep="4" aria-pressed="false">4x</button>
           </div>
         </div>
         <div class="toggle-row">
           <span id="lPunct">Satzzeichen ansagen</span>
-          <div class="toggle on" id="punctToggle" onclick="togglePunct()"></div>
+          <button type="button" class="toggle" id="punctToggle" role="switch" aria-checked="true" aria-labelledby="lPunct"></button>
         </div>
-        <div class="setting-row">
-          <label>✍️ <span id="lPause">Pause</span></label>
-          <input type="range" id="pauseSlider" min="2000" max="8000" step="500" value="4500">
+        <div class="toggle-row">
+          <span id="lIntro">Ganzen Text zuerst vorlesen</span>
+          <button type="button" class="toggle" id="introToggle" role="switch" aria-checked="true" aria-labelledby="lIntro"></button>
+        </div>
+        <div class="toggle-row">
+          <span id="lAuto">Schreibpause nach Satzlänge</span>
+          <button type="button" class="toggle" id="autoToggle" role="switch" aria-checked="true" aria-labelledby="lAuto"></button>
+        </div>
+        <div class="setting-row" id="rowSpw">
+          <label for="spwSlider"><span aria-hidden="true">✍️</span> <span id="lSpw">Pro Wort</span></label>
+          <input type="range" id="spwSlider" min="0.2" max="2" step="0.1" value="0.6">
+          <span class="setting-val" id="spwVal">0.6s</span>
+        </div>
+        <div class="setting-row" id="rowPause">
+          <label for="pauseSlider"><span aria-hidden="true">✍️</span> <span id="lPause">Pause</span></label>
+          <input type="range" id="pauseSlider" min="2000" max="12000" step="500" value="4500">
           <span class="setting-val" id="pauseVal">4.5s</span>
         </div>
       </div>
+
       <div class="card">
         <div class="card-title" id="lVoiceTitle">Stimme</div>
-        <div class="info-box">
-          <strong id="lVoiceInfo1">Beste Stimme wird automatisch gewahlt</strong>
-          <span id="lVoiceInfo2">iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Verbessert herunterladen</span>
+        <div class="setting-col">
+          <label for="voiceSelect" id="lVoiceChoose">Stimme wählen</label>
+          <select id="voiceSelect"></select>
         </div>
-        <div id="voiceList" style="font-family:'DM Mono',monospace;font-size:.7rem;color:var(--muted);line-height:2"></div>
+        <button type="button" class="btn-secondary" id="btnVoiceTest" style="margin-top:0;margin-bottom:12px">Stimme testen</button>
+        <div class="info-box" style="margin-bottom:0">
+          <strong id="lVoiceInfo1">Beste Stimme wird automatisch gewählt</strong>
+          <span id="lVoiceInfo2"></span>
+        </div>
       </div>
+
       <div class="card">
         <div class="card-title" id="lOcrTitle">Foto-Texterkennung</div>
-        <div class="info-box">
-          <strong id="lOcrInfo">Komplett kostenlos – kein Account notig</strong>
-          <span id="lOcrInfo2">Lauft direkt auf deinem Gerat. Keine Daten werden hochgeladen.</span>
+        <div class="info-box" style="margin-bottom:0">
+          <strong id="lOcrInfo">Kostenlos – kein Account nötig</strong>
+          <span id="lOcrInfo2"></span>
         </div>
       </div>
+
       <div class="card">
         <div class="card-title" id="lInstallTitle">App installieren</div>
-        <div class="info-box">
+        <button type="button" class="btn-primary" id="btnInstall" style="display:none;margin-bottom:12px">App installieren</button>
+        <div class="info-box" style="margin-bottom:0">
           <strong id="lInstallInfo1">Auf dem Homescreen installieren:</strong>
-          <span id="lInstallInfo2">iPhone/iPad: Safari → Teilen → Zum Home-Bildschirm<br>Android: Chrome → Menu → App installieren</span>
+          <span id="lInstallInfo2"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lPrivacyTitle">Datenschutz</div>
+        <div class="info-box" style="margin-bottom:0"><span id="lPrivacyInfo"></span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" id="lAboutTitle">Über die App</div>
+        <div class="meta-links">
+          <span id="lVersion">Version</span> 2.0 · <span id="lDate">Dezember 2026</span><br>
+          <a href="https://mycollecto.github.io/" id="lMoreApps">Weitere Apps</a> ·
+          <a href="https://github.com/mycollecto/diktat-app" rel="noopener" id="lSource">Quellcode</a>
         </div>
       </div>
       <div class="screen-pad"></div>
-    </div>
+    </section>
 
-  </div>
+  </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" onclick="showScreen(0)"><span class="icon">📝</span><span id="lNavText">Text</span></button>
-    <button class="nav-btn"        onclick="showScreen(1)"><span class="icon">🎙</span><span id="lNavDiktat">Diktat</span></button>
-    <button class="nav-btn"        onclick="showScreen(2)"><span class="icon">⚙️</span><span id="lNavSettings">Einstellungen</span></button>
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navigation">
+    <button type="button" class="nav-btn" data-screen="0" aria-current="page"><span class="icon" aria-hidden="true">📝</span><span id="lNavText">Text</span></button>
+    <button type="button" class="nav-btn" data-screen="1"><span class="icon" aria-hidden="true">🎙</span><span id="lNavDiktat">Diktat</span></button>
+    <button type="button" class="nav-btn" data-screen="2"><span class="icon" aria-hidden="true">⚙️</span><span id="lNavSettings">Einstellungen</span></button>
   </nav>
 </div>
 
 <script>
 // ── TRANSLATIONS ──────────────────────────────────────
-const L = {
+var L = {
   de: {
     topSub: 'für die Schule',
-    cameraHint: '📱 Tipp: Beste Qualität mit der Kamera-App! Foto machen → Textsymbol tippen → Alles kopieren → hier einfügen.',
+    cameraHint: '📱 Tipp: Beste Qualität mit der Kamera-App deines Handys! Foto machen → Textsymbol tippen → Alles kopieren → hier einfügen.',
     dictLang: 'Diktat-Sprache', enterText: 'Text eingeben',
-    pasteBtn: 'Eintippen & Einfügen', photoBtn: 'Foto aufnehmen',
+    pasteBtn: 'Eintippen & Einfügen', photoBtn: 'Foto / Bild',
     placeholder: 'Diktat-Text hier einfügen oder eintippen...',
-    startBtn: 'Diktat starten', sampleBtn: 'Beispieltext laden',
-    playerEmpty: 'Text eingeben und Diktat starten drücken',
-    btnStart: 'Start', btnRepeat: 'Wdh.', btnStop: 'Stop',
+    startBtn: 'Diktat starten →', sampleBtn: 'Beispieltext laden', saveBtn: 'Text speichern', clearBtn: 'Leeren',
+    savedTitle: 'Gespeicherte Texte', load: 'Laden', del: 'Löschen', saved: 'Gespeichert ✓', saveFull: 'Maximal 20 Texte – bitte zuerst einen löschen.',
+    counter: function(s,w,m){ return s+' Sätze · '+w+' Wörter · ca. '+m+' Min.'; },
+    playerEmpty: '← Text eingeben und Diktat starten drücken',
+    btnStart: 'Start', btnRepeat: 'Wdh.', btnNext: 'Weiter', btnStop: 'Stop',
     hideLabel: 'Text verbergen',
     playback: 'Wiedergabe', tempo: 'Tempo', repeats: 'Wiederholungen',
-    punct: 'Satzzeichen ansagen', pause: 'Pause',
-    voiceTitle: 'Stimme',
+    punct: 'Satzzeichen ansagen', intro: 'Ganzen Text zuerst vorlesen', auto: 'Schreibpause nach Satzlänge',
+    spw: 'Pro Wort', pause: 'Pause',
+    voiceTitle: 'Stimme', voiceChoose: 'Stimme wählen', voiceAuto: 'Automatisch (beste Stimme)', voiceTest: 'Stimme testen',
     voiceInfo1: 'Beste Stimme wird automatisch gewählt',
-    voiceInfo2: 'iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Verbessert herunterladen',
+    voiceInfo2: 'Je besser die Stimme, desto natürlicher das Diktat. iPhone: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → „Verbessert“ oder „Premium“ laden. Android: Einstellungen → Sprachausgabe → Stimmen installieren.',
     ocrTitle: 'Foto-Texterkennung',
-    ocrInfo: 'Komplett kostenlos – kein Account nötig',
-    ocrInfo2: 'Läuft direkt auf deinem Gerät. Keine Daten werden hochgeladen.',
+    ocrInfo: 'Kostenlos – kein Account nötig',
+    ocrInfo2: 'Dein Foto wird nicht hochgeladen, die Erkennung läuft auf deinem Gerät. Beim ersten Mal werden einmalig die Sprachdaten (einige MB) geladen – dafür braucht es Internet. Gedruckter Text klappt gut, Handschrift nicht.',
     installTitle: 'App installieren',
+    installBtn: 'App installieren',
     installInfo1: 'Auf dem Homescreen installieren:',
-    installInfo2: 'iPhone/iPad: Safari → Teilen → Zum Home-Bildschirm<br>Android: Chrome → Menu → App installieren',
+    installInfo2: 'iPhone/iPad: Safari → Teilen → Zum Home-Bildschirm<br>Android: Chrome → Menü → App installieren<br>Danach funktioniert die App auch ohne Internet (Foto-Erkennung ausgenommen).',
+    privacyTitle: 'Datenschutz',
+    privacyInfo: 'Keine Anmeldung, keine Cookies, kein Tracking, keine Werbung. Deine Texte und Einstellungen bleiben auf diesem Gerät.',
+    aboutTitle: 'Über die App', version: 'Version', date: 'Dezember 2026', moreApps: 'Weitere Apps', source: 'Quellcode',
     navText: 'Text', navDiktat: 'Diktat', navSettings: 'Einstellungen',
     ready: 'Bereit – drücke Start',
-    sentStatus: (i,n,r,rn) => 'Satz '+i+'/'+n+' – Lesung '+r+' von '+rn,
-    writing: s => 'Schreiben... ('+s+' Sek.)',
+    introStatus: function(i,n){ return 'Zum Zuhören: ganzer Text ('+i+'/'+n+')'; },
+    sentStatus: function(i,n,r,rn){ return 'Satz '+i+'/'+n+' – Lesung '+r+' von '+rn; },
+    writing: function(s){ return 'Schreiben... ('+s+' Sek.)'; },
     finalRead: 'Kontrolllesung...',
     finished: 'Diktat beendet! Stift ablegen.',
     stopped: 'Gestoppt.',
+    ocrLoading: 'Texterkennung wird geladen...',
     ocrRunning: 'Texterkennung läuft...',
-    ocrProgress: p => 'Erkenne Text... '+p+'%',
+    ocrProgress: function(p){ return 'Erkenne Text... '+p+'%'; },
     ocrDone: 'Text erkannt – bitte prüfen.',
     ocrEmpty: 'Kein Text erkannt. Bitte manuell eingeben.',
-    ocrErr: e => 'Fehler: '+e,
+    ocrLoadErr: 'Texterkennung konnte nicht geladen werden. Internet nötig – oder Text mit der Kamera-App kopieren.',
+    ocrErr: function(e){ return 'Fehler: '+e; },
     noText: 'Bitte zuerst einen Text eingeben.',
-    installHint: 'Tipp: Teilen → Zum Home-Bildschirm zum Installieren.',
-    voiceUsing: 'Stimme: ',
-    voiceNone: 'Standard-Stimme'
+    noTts: 'Dieses Gerät oder dieser Browser kann nicht vorlesen. Bitte Safari (iPhone/iPad), Chrome (Android/PC) oder Edge verwenden.',
+    installHint: 'Tipp: Teilen → „Zum Home-Bildschirm“ zum Installieren.',
+    close: 'Schließen',
+    voiceUsing: 'Stimme: ', voiceNone: 'Standard-Stimme',
+    clearConfirm: 'Text wirklich löschen?'
   },
   en: {
     topSub: 'for school',
-    cameraHint: '📱 Tip: Best quality with the Camera app! Take photo → tap Text symbol → Copy all → paste here.',
+    cameraHint: '📱 Tip: Best quality with your phone\'s Camera app! Take photo → tap the text symbol → Copy all → paste here.',
     dictLang: 'Dictation language', enterText: 'Enter text',
-    pasteBtn: 'Type & Paste', photoBtn: 'Take a photo',
+    pasteBtn: 'Type & Paste', photoBtn: 'Photo / Image',
     placeholder: 'Paste or type dictation text here...',
-    startBtn: 'Start dictation', sampleBtn: 'Load sample text',
-    playerEmpty: 'Enter text and press Start dictation',
-    btnStart: 'Start', btnRepeat: 'Repeat', btnStop: 'Stop',
+    startBtn: 'Start dictation →', sampleBtn: 'Load sample text', saveBtn: 'Save text', clearBtn: 'Clear',
+    savedTitle: 'Saved texts', load: 'Load', del: 'Delete', saved: 'Saved ✓', saveFull: 'Maximum 20 texts – please delete one first.',
+    counter: function(s,w,m){ return s+' sentences · '+w+' words · approx. '+m+' min'; },
+    playerEmpty: '← Enter text and press Start dictation',
+    btnStart: 'Start', btnRepeat: 'Repeat', btnNext: 'Next', btnStop: 'Stop',
     hideLabel: 'Hide text',
     playback: 'Playback', tempo: 'Speed', repeats: 'Repetitions',
-    punct: 'Announce punctuation', pause: 'Pause',
-    voiceTitle: 'Voice',
+    punct: 'Announce punctuation', intro: 'Read whole text first', auto: 'Writing pause by sentence length',
+    spw: 'Per word', pause: 'Pause',
+    voiceTitle: 'Voice', voiceChoose: 'Choose voice', voiceAuto: 'Automatic (best voice)', voiceTest: 'Test voice',
     voiceInfo1: 'Best voice selected automatically',
-    voiceInfo2: 'iPhone: Settings → Accessibility → Spoken Content → Voices → download Enhanced',
+    voiceInfo2: 'The better the voice, the more natural the dictation. iPhone: Settings → Accessibility → Spoken Content → Voices → download "Enhanced" or "Premium". Android: Settings → Text-to-speech → install voices.',
     ocrTitle: 'Photo text recognition',
-    ocrInfo: 'Completely free - no account needed',
-    ocrInfo2: 'Runs on your device. No data uploaded.',
+    ocrInfo: 'Free – no account needed',
+    ocrInfo2: 'Your photo is not uploaded; recognition runs on your device. The first time, language data (a few MB) is downloaded once – internet needed. Printed text works well, handwriting does not.',
     installTitle: 'Install app',
+    installBtn: 'Install app',
     installInfo1: 'Add to Home Screen:',
-    installInfo2: 'iPhone/iPad: Safari → Share → Add to Home Screen<br>Android: Chrome → Menu → Install app',
+    installInfo2: 'iPhone/iPad: Safari → Share → Add to Home Screen<br>Android: Chrome → Menu → Install app<br>Afterwards the app also works offline (except photo recognition).',
+    privacyTitle: 'Privacy',
+    privacyInfo: 'No sign-up, no cookies, no tracking, no ads. Your texts and settings stay on this device.',
+    aboutTitle: 'About', version: 'Version', date: 'December 2026', moreApps: 'More apps', source: 'Source code',
     navText: 'Text', navDiktat: 'Dictation', navSettings: 'Settings',
     ready: 'Ready - press Start',
-    sentStatus: (i,n,r,rn) => 'Sentence '+i+'/'+n+' - reading '+r+' of '+rn,
-    writing: s => 'Writing... ('+s+' sec.)',
+    introStatus: function(i,n){ return 'Just listen: whole text ('+i+'/'+n+')'; },
+    sentStatus: function(i,n,r,rn){ return 'Sentence '+i+'/'+n+' - reading '+r+' of '+rn; },
+    writing: function(s){ return 'Writing... ('+s+' sec.)'; },
     finalRead: 'Final read-through...',
     finished: 'Dictation done! Put down your pen.',
     stopped: 'Stopped.',
+    ocrLoading: 'Loading text recognition...',
     ocrRunning: 'Recognising text...',
-    ocrProgress: p => 'Recognising... '+p+'%',
+    ocrProgress: function(p){ return 'Recognising... '+p+'%'; },
     ocrDone: 'Text recognised - please check.',
     ocrEmpty: 'No text found. Please enter manually.',
-    ocrErr: e => 'Error: '+e,
+    ocrLoadErr: 'Could not load text recognition. Internet needed - or copy the text with your Camera app.',
+    ocrErr: function(e){ return 'Error: '+e; },
     noText: 'Please enter a text first.',
-    installHint: 'Tip: Share -> Add to Home Screen to install.',
-    voiceUsing: 'Voice: ',
-    voiceNone: 'Default voice'
+    noTts: 'This device or browser cannot read aloud. Please use Safari (iPhone/iPad), Chrome (Android/PC) or Edge.',
+    installHint: 'Tip: Share → "Add to Home Screen" to install.',
+    close: 'Close',
+    voiceUsing: 'Voice: ', voiceNone: 'Default voice',
+    clearConfirm: 'Really delete the text?'
   }
 };
 
-const PUNCT = {
-  'de-DE': {',':' KOMMA ','.':' PUNKT','!':' AUSRUFEZEICHEN','?':' FRAGEZEICHEN',';':' STRICHPUNKT ',':':' DOPPELPUNKT '},
-  'en-US': {',':' COMMA ','.':' FULL STOP','!':' EXCLAMATION MARK','?':' QUESTION MARK',';':' SEMICOLON ',':':' COLON '},
-  'fr-FR': {',':' VIRGULE ','.':' POINT','!':' POINT EXCLAMATION','?':' POINT INTERROGATION',';':' POINT VIRGULE ',':':' DEUX POINTS '},
-  'es-ES': {',':' COMA ','.':' PUNTO','!':' EXCLAMACION','?':' INTERROGACION',';':' PUNTO Y COMA ',':':' DOS PUNTOS '},
-  'it-IT': {',':' VIRGOLA ','.':' PUNTO','!':' PUNTO ESCLAMATIVO','?':' PUNTO INTERROGATIVO',';':' PUNTO E VIRGOLA ',':':' DUE PUNTI '}
+// Satzzeichen-Ansagen je Diktatsprache. qo/qc = Anführungszeichen auf/zu, para = neuer Absatz
+var PUNCT = {
+  'de-DE': {',':'Komma','.':'Punkt','!':'Ausrufezeichen','?':'Fragezeichen',';':'Strichpunkt',':':'Doppelpunkt','…':'drei Punkte','–':'Gedankenstrich','—':'Gedankenstrich','(':'Klammer auf',')':'Klammer zu',qo:'Anführungszeichen unten',qc:'Anführungszeichen oben',para:'Absatz'},
+  'en-US': {',':'Comma','.':'Full stop','!':'Exclamation mark','?':'Question mark',';':'Semicolon',':':'Colon','…':'Dot dot dot','–':'Dash','—':'Dash','(':'Open bracket',')':'Close bracket',qo:'Open quote',qc:'Close quote',para:'New paragraph'},
+  'fr-FR': {',':'Virgule','.':'Point','!':'Point d\'exclamation','?':'Point d\'interrogation',';':'Point-virgule',':':'Deux-points','…':'Points de suspension','–':'Tiret','—':'Tiret','(':'Ouvrez la parenthèse',')':'Fermez la parenthèse',qo:'Ouvrez les guillemets',qc:'Fermez les guillemets',para:'Nouveau paragraphe'},
+  'es-ES': {',':'Coma','.':'Punto','!':'Cierra exclamación','¡':'Abre exclamación','?':'Cierra interrogación','¿':'Abre interrogación',';':'Punto y coma',':':'Dos puntos','…':'Puntos suspensivos','–':'Guion','—':'Guion','(':'Abre paréntesis',')':'Cierra paréntesis',qo:'Abre comillas',qc:'Cierra comillas',para:'Nuevo párrafo'},
+  'it-IT': {',':'Virgola','.':'Punto','!':'Punto esclamativo','?':'Punto interrogativo',';':'Punto e virgola',':':'Due punti','…':'Puntini di sospensione','–':'Trattino','—':'Trattino','(':'Apri parentesi',')':'Chiudi parentesi',qo:'Apri virgolette',qc:'Chiudi virgolette',para:'A capo'}
 };
+var QUOTE_DE = { o:'„»', c:'“”«' };
+var QUOTE_OTHER = { o:'„“«', c:'”»' };
 
-const SAMPLES = {
+var SAMPLES = {
   'de-DE': 'Als unser Hund einmal krank war, haben wir ihn in eine Tierklinik gebracht. Dort hat ihn ein Tierarzt untersucht. Daraufhin gab er ihm eine Spritze. Das gefiel ihm gar nicht und er wollte den Tierarzt sogar in den Finger beissen. Wahrscheinlich hatte er Angst vor ihm. Seitdem will unser Hund nicht mehr zum Tierarzt. Wenn er bei der Praxis ankommt, bleibt er im Auto liegen und wir können ihn nicht dazu bringen, dass er freiwillig in die Praxis geht. Deswegen müssen wir ihn jeweils tragen. In der Praxis jedoch wird für ihn immer sehr gut geschaut, alle mögen ihn und wenn er gut mitmacht, bekommt er immer etwas Gutes als Belohnung.',
   'en-US': 'Our dog was once sick, so we took him to an animal clinic. There a vet examined him. Afterwards, the vet gave him an injection. The dog did not like that at all and even tried to bite the vet\'s finger. He was probably scared. Since then, our dog refuses to go to the vet. Whenever we arrive at the clinic, he stays in the car and we cannot get him to walk in voluntarily. So we have to carry him every time. However, inside the clinic he is always very well looked after, everyone likes him, and if he behaves, he always gets a treat as a reward.',
-  'fr-FR': 'Notre chien etait malade un jour, alors nous l\'avons emmene dans une clinique veterinaire. Un veterinaire l\'a examine. Ensuite, il lui a fait une piqure. Cela ne lui a pas du tout plu et il a voulu mordre le veterinaire au doigt. Il avait probablement peur de lui. Depuis lors, notre chien ne veut plus aller chez le veterinaire. Quand il arrive devant le cabinet, il reste dans la voiture. C\'est pourquoi nous devons le porter a chaque fois. Dans le cabinet cependant, il est toujours tres bien soigne et il recoit quelque chose de bon en recompense.',
-  'es-ES': 'Nuestro perro estuvo enfermo una vez, asi que lo llevamos a una clinica veterinaria. Alli lo examino un veterinario. Luego le puso una inyeccion. Al perro no le gusto nada y hasta intento morder el dedo del veterinario. Probablemente tenia miedo de el. Desde entonces, nuestro perro no quiere volver al veterinario. Cuando llegamos a la consulta, se queda en el coche. Por eso tenemos que cargarlo cada vez. Sin embargo, en la consulta siempre lo cuidan muy bien y recibe algo bueno como recompensa.',
-  'it-IT': 'Il nostro cane era malato una volta, quindi lo abbiamo portato in una clinica veterinaria. Un veterinario lo ha visitato. Dopodicche gli ha fatto un\'iniezione. Al cane non e piaciuto per niente e ha cercato di mordere il dito del veterinario. Probabilmente aveva paura. Da allora il nostro cane non vuole andare dal veterinario. Quando arriva davanti all\'ambulatorio, rimane in macchina. Quindi dobbiamo portarlo in braccio ogni volta. Nell\'ambulatorio pero viene sempre curato molto bene e riceve qualcosa di buono come premio.'
+  'fr-FR': 'Notre chien était malade un jour, alors nous l\'avons emmené dans une clinique vétérinaire. Un vétérinaire l\'a examiné. Ensuite, il lui a fait une piqûre. Cela ne lui a pas du tout plu et il a voulu mordre le vétérinaire au doigt. Il avait probablement peur de lui. Depuis lors, notre chien ne veut plus aller chez le vétérinaire. Quand il arrive devant le cabinet, il reste dans la voiture. C\'est pourquoi nous devons le porter à chaque fois. Dans le cabinet cependant, il est toujours très bien soigné et il reçoit quelque chose de bon en récompense.',
+  'es-ES': 'Nuestro perro estuvo enfermo una vez, así que lo llevamos a una clínica veterinaria. Allí lo examinó un veterinario. Luego le puso una inyección. Al perro no le gustó nada y hasta intentó morder el dedo del veterinario. Probablemente tenía miedo de él. Desde entonces, nuestro perro no quiere volver al veterinario. Cuando llegamos a la consulta, se queda en el coche. Por eso tenemos que cargarlo cada vez. Sin embargo, en la consulta siempre lo cuidan muy bien y recibe algo bueno como recompensa.',
+  'it-IT': 'Il nostro cane era malato una volta, quindi lo abbiamo portato in una clinica veterinaria. Un veterinario lo ha visitato. Dopodiché gli ha fatto un\'iniezione. Al cane non è piaciuto per niente e ha cercato di mordere il dito del veterinario. Probabilmente aveva paura. Da allora il nostro cane non vuole andare dal veterinario. Quando arriva davanti all\'ambulatorio, rimane in macchina. Quindi dobbiamo portarlo in braccio ogni volta. Nell\'ambulatorio però viene sempre curato molto bene e riceve qualcosa di buono come premio.'
 };
 
 // ── STATE ─────────────────────────────────────────────
-var uiLang    = 'de';
-var dictLang  = 'de-DE';
-var tessLang  = 'deu';
-var sentences = [];
-var currentIdx = -1;
-var stopReq   = false;
-var rate      = 0.7;
-var repeats   = 3;
-var writePause = 4500;
-var punctOn   = true;
-var hideMode  = false;
+var TIME_SCALE = 1;                 // nur für Tests
+var CHUNK_GAP  = 320;               // Atempause zwischen Sinnschritten (ms)
+var MAX_SAVED  = 20;
+var hasTTS = typeof speechSynthesis !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined';
+
+var uiLang = 'de', dictLang = 'de-DE', tessLang = 'deu';
+var sentences = [], currentIdx = -1;
+var rate = 0.7, repeats = 3, writePause = 4500, secPerWord = 0.6;
+var punctOn = true, hideMode = false, introOn = true, autoPause = true;
+var running = false, runId = 0, waiters = [], lastUtter = null, wakeLock = null, deferredInstall = null;
+
+var store = {
+  get: function(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } },
+  set: function(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+};
+function $(id) { return document.getElementById(id); }
 
 // ── INIT ──────────────────────────────────────────────
 window.addEventListener('DOMContentLoaded', function() {
-  uiLang     = localStorage.getItem('dUiLang')   || 'de';
-  dictLang   = localStorage.getItem('dDictLang') || 'de-DE';
-  rate       = parseFloat(localStorage.getItem('dRate')   || '0.7');
-  repeats    = parseInt(  localStorage.getItem('dRep')    || '3');
-  writePause = parseInt(  localStorage.getItem('dPause')  || '4500');
-  punctOn    = localStorage.getItem('dPunct')  !== 'false';
-  hideMode   = localStorage.getItem('dHide')   === 'true';
+  uiLang     = store.get('dUiLang', 'de') === 'en' ? 'en' : 'de';
+  dictLang   = store.get('dDictLang', 'de-DE');
+  if (!PUNCT[dictLang]) dictLang = 'de-DE';
+  rate       = parseFloat(store.get('dRate', '0.7')) || 0.7;
+  repeats    = parseInt(store.get('dRep', '3'), 10) || 3;
+  writePause = parseInt(store.get('dPause', '4500'), 10) || 4500;
+  secPerWord = parseFloat(store.get('dSpw', '0.6')) || 0.6;
+  punctOn    = store.get('dPunct', 'true') !== 'false';
+  hideMode   = store.get('dHide', 'false') === 'true';
+  introOn    = store.get('dIntro', 'true') !== 'false';
+  autoPause  = store.get('dAuto', 'true') !== 'false';
 
-  document.getElementById('speedSlider').value = rate;
-  document.getElementById('speedVal').textContent = rate.toFixed(2)+'x';
-  document.getElementById('pauseSlider').value = writePause;
-  document.getElementById('pauseVal').textContent = (writePause/1000).toFixed(1)+'s';
-  document.getElementById('punctToggle').className = 'toggle'+(punctOn?' on':'');
-  document.getElementById('hideToggle').className  = 'toggle'+(hideMode?' on':'');
+  $('speedSlider').value = rate;
+  $('pauseSlider').value = writePause;
+  $('spwSlider').value = secPerWord;
+  syncSettingsUi();
 
-  // Mark active repeat button
-  document.querySelectorAll('.rep-btn').forEach(function(b,i) {
-    b.classList.toggle('active', i+1 === repeats);
-  });
-
-  // Restore dictation language
   document.querySelectorAll('.lang-btn').forEach(function(b) {
-    b.classList.toggle('active', b.dataset.lang === dictLang);
-    if (b.dataset.lang === dictLang) tessLang = b.dataset.tess;
+    var on = b.getAttribute('data-lang') === dictLang;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) tessLang = b.getAttribute('data-tess');
+    b.addEventListener('click', function() { setDictLang(b); });
+  });
+  document.querySelectorAll('.ui-lang-btn').forEach(function(b) {
+    b.addEventListener('click', function() { setUiLang(b.getAttribute('data-ui')); });
+  });
+  document.querySelectorAll('.nav-btn').forEach(function(b) {
+    b.addEventListener('click', function() { showScreen(parseInt(b.getAttribute('data-screen'), 10)); });
+  });
+  document.querySelectorAll('.rep-btn').forEach(function(b) {
+    b.addEventListener('click', function() { setRepeat(parseInt(b.getAttribute('data-rep'), 10)); });
   });
 
-  // Mark active UI lang button
-  document.querySelectorAll('.ui-lang-btn').forEach(function(b,i) {
-    b.classList.toggle('active', (i===0 && uiLang==='de') || (i===1 && uiLang==='en'));
+  $('speedSlider').addEventListener('input', function(e) {
+    rate = parseFloat(e.target.value); store.set('dRate', rate); syncSettingsUi();
+  });
+  $('pauseSlider').addEventListener('input', function(e) {
+    writePause = parseInt(e.target.value, 10); store.set('dPause', writePause); syncSettingsUi();
+  });
+  $('spwSlider').addEventListener('input', function(e) {
+    secPerWord = parseFloat(e.target.value); store.set('dSpw', secPerWord); syncSettingsUi();
+  });
+  $('punctToggle').addEventListener('click', togglePunct);
+  $('hideToggle').addEventListener('click', toggleHide);
+  $('introToggle').addEventListener('click', function() { introOn = !introOn; store.set('dIntro', introOn); syncSettingsUi(); });
+  $('autoToggle').addEventListener('click', function() { autoPause = !autoPause; store.set('dAuto', autoPause); syncSettingsUi(); });
+
+  $('btnPaste').addEventListener('click', function() { $('pasteArea').focus(); });
+  $('btnPhoto').addEventListener('click', function() { $('inputFileHidden').click(); });
+  $('inputFileHidden').addEventListener('change', handlePhoto);
+  $('btnClear').addEventListener('click', clearText);
+  $('lStartBtn').addEventListener('click', loadText);
+  $('lSampleBtn').addEventListener('click', loadSample);
+  $('lSaveBtn').addEventListener('click', saveText);
+  $('btnStart').addEventListener('click', startDiktat);
+  $('btnRepeat').addEventListener('click', repeatCurrent);
+  $('btnNext').addEventListener('click', nextSentence);
+  $('btnStop').addEventListener('click', stopDiktat);
+  $('btnVoiceTest').addEventListener('click', voiceTest);
+  $('voiceSelect').addEventListener('change', function() {
+    store.set('dVoice_' + dictLang, $('voiceSelect').value); updateVoiceInfo();
+  });
+  $('pasteArea').addEventListener('input', function() {
+    store.set('dText', $('pasteArea').value); updateCount();
+  });
+  $('installHintClose').addEventListener('click', function() {
+    $('installHint').style.display = 'none'; store.set('dHideIos', '1');
+  });
+  $('btnInstall').addEventListener('click', function() {
+    if (!deferredInstall) return;
+    deferredInstall.prompt();
+    deferredInstall.userChoice.then(function() { deferredInstall = null; $('btnInstall').style.display = 'none'; });
+  });
+  window.addEventListener('beforeinstallprompt', function(e) {
+    e.preventDefault(); deferredInstall = e; $('btnInstall').style.display = 'block';
+  });
+  window.addEventListener('appinstalled', function() { $('btnInstall').style.display = 'none'; });
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible' && running) acquireWake();
   });
 
-  document.getElementById('speedSlider').addEventListener('input', function(e) {
-    rate = parseFloat(e.target.value);
-    document.getElementById('speedVal').textContent = rate.toFixed(2)+'x';
-    localStorage.setItem('dRate', rate);
-  });
-  document.getElementById('pauseSlider').addEventListener('input', function(e) {
-    writePause = parseInt(e.target.value);
-    document.getElementById('pauseVal').textContent = (writePause/1000).toFixed(1)+'s';
-    localStorage.setItem('dPause', writePause);
-  });
-
-  document.getElementById('inputFileHidden').addEventListener('change', handlePhoto);
+  $('pasteArea').value = store.get('dText', '');
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(function(){});
+    navigator.serviceWorker.register('./sw.js').catch(function() {});
   }
-
-  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  if (isIOS && !window.navigator.standalone) {
-    document.getElementById('installHint').style.display = 'block';
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIOS && !window.navigator.standalone && store.get('dHideIos', '') !== '1') {
+    $('installHint').style.display = 'flex';
   }
 
   applyLang();
+  renderSaved();
+  updateCount();
 
-  // Load voices (async on Chrome)
-  if (typeof speechSynthesis !== 'undefined') {
-    speechSynthesis.onvoiceschanged = function() { updateVoiceInfo(); };
-    setTimeout(updateVoiceInfo, 500);
+  if (hasTTS) {
+    speechSynthesis.onvoiceschanged = function() { buildVoiceSelect(); updateVoiceInfo(); };
+    setTimeout(function() { buildVoiceSelect(); updateVoiceInfo(); }, 400);
+  } else {
+    $('noTtsBox').style.display = 'block';
   }
 });
+
+function syncSettingsUi() {
+  $('speedVal').textContent = rate.toFixed(2) + 'x';
+  $('pauseVal').textContent = (writePause / 1000).toFixed(1) + 's';
+  $('spwVal').textContent = secPerWord.toFixed(1) + 's';
+  $('speedSlider').setAttribute('aria-valuetext', rate.toFixed(2) + 'x');
+  setSwitch('punctToggle', punctOn);
+  setSwitch('hideToggle', hideMode);
+  setSwitch('introToggle', introOn);
+  setSwitch('autoToggle', autoPause);
+  $('rowSpw').style.display = autoPause ? 'flex' : 'none';
+  $('rowPause').style.display = autoPause ? 'none' : 'flex';
+  document.querySelectorAll('.rep-btn').forEach(function(b) {
+    b.setAttribute('aria-pressed', parseInt(b.getAttribute('data-rep'), 10) === repeats ? 'true' : 'false');
+  });
+  updateCount();
+}
+function setSwitch(id, on) { $(id).setAttribute('aria-checked', on ? 'true' : 'false'); }
 
 // ── LANGUAGE ──────────────────────────────────────────
 function setUiLang(lang) {
   uiLang = lang;
-  localStorage.setItem('dUiLang', lang);
-  document.querySelectorAll('.ui-lang-btn').forEach(function(b,i) {
-    b.classList.toggle('active', (i===0 && lang==='de') || (i===1 && lang==='en'));
-  });
+  store.set('dUiLang', lang);
   applyLang();
 }
 
 function applyLang() {
   var t = L[uiLang];
-  document.getElementById('topSub').textContent         = t.topSub;
-  document.getElementById('cameraHint').textContent     = t.cameraHint;
-  document.getElementById('lDictLang').textContent      = t.dictLang;
-  document.getElementById('lEnterText').textContent     = t.enterText;
-  document.getElementById('lPasteBtn').textContent      = t.pasteBtn;
-  document.getElementById('lPhotoBtn').textContent      = t.photoBtn;
-  document.getElementById('pasteArea').placeholder      = t.placeholder;
-  document.getElementById('lStartBtn').textContent      = t.startBtn;
-  document.getElementById('lSampleBtn').textContent     = t.sampleBtn;
-  document.getElementById('lPlayerEmpty').textContent   = t.playerEmpty;
-  document.getElementById('btnStart').textContent       = t.btnStart;
-  document.getElementById('btnRepeat').textContent      = t.btnRepeat;
-  document.getElementById('btnStop').textContent        = t.btnStop;
-  document.getElementById('lHideLabel').textContent     = t.hideLabel;
-  document.getElementById('lPlayback').textContent      = t.playback;
-  document.getElementById('lTempo').textContent         = t.tempo;
-  document.getElementById('lRepeats').textContent       = t.repeats;
-  document.getElementById('lPunct').textContent         = t.punct;
-  document.getElementById('lPause').textContent         = t.pause;
-  document.getElementById('lVoiceTitle').textContent    = t.voiceTitle;
-  document.getElementById('lVoiceInfo1').textContent    = t.voiceInfo1;
-  document.getElementById('lVoiceInfo2').textContent    = t.voiceInfo2;
-  document.getElementById('lOcrTitle').textContent      = t.ocrTitle;
-  document.getElementById('lOcrInfo').textContent       = t.ocrInfo;
-  document.getElementById('lOcrInfo2').textContent      = t.ocrInfo2;
-  document.getElementById('lInstallTitle').textContent  = t.installTitle;
-  document.getElementById('lInstallInfo1').textContent  = t.installInfo1;
-  document.getElementById('lInstallInfo2').innerHTML    = t.installInfo2;
-  document.getElementById('lNavText').textContent       = t.navText;
-  document.getElementById('lNavDiktat').textContent     = t.navDiktat;
-  document.getElementById('lNavSettings').textContent   = t.navSettings;
-  document.getElementById('installHint').textContent    = t.installHint;
+  document.documentElement.lang = uiLang;
+  document.querySelectorAll('.ui-lang-btn').forEach(function(b) {
+    b.setAttribute('aria-pressed', b.getAttribute('data-ui') === uiLang ? 'true' : 'false');
+  });
+  var map = {
+    topSub:'topSub', cameraHint:'cameraHint', dictLang:'lDictLang', enterText:'lEnterText', pasteBtn:'lPasteBtn', photoBtn:'lPhotoBtn',
+    startBtn:'lStartBtn', sampleBtn:'lSampleBtn', saveBtn:'lSaveBtn', clearBtn:'btnClear', savedTitle:'lSavedTitle',
+    playerEmpty:'lPlayerEmpty', btnStart:'lBtnStart', btnRepeat:'lBtnRepeat', btnNext:'lBtnNext', btnStop:'lBtnStop', hideLabel:'lHideLabel',
+    playback:'lPlayback', tempo:'lTempo', repeats:'lRepeats', punct:'lPunct', intro:'lIntro', auto:'lAuto', spw:'lSpw', pause:'lPause',
+    voiceTitle:'lVoiceTitle', voiceChoose:'lVoiceChoose', voiceTest:'btnVoiceTest', voiceInfo1:'lVoiceInfo1', voiceInfo2:'lVoiceInfo2',
+    ocrTitle:'lOcrTitle', ocrInfo:'lOcrInfo', ocrInfo2:'lOcrInfo2', installTitle:'lInstallTitle', installBtn:'btnInstall',
+    installInfo1:'lInstallInfo1', privacyTitle:'lPrivacyTitle', privacyInfo:'lPrivacyInfo', aboutTitle:'lAboutTitle',
+    version:'lVersion', date:'lDate', moreApps:'lMoreApps', source:'lSource',
+    navText:'lNavText', navDiktat:'lNavDiktat', navSettings:'lNavSettings', noTts:'noTtsBox', installHint:'installHintText'
+  };
+  Object.keys(map).forEach(function(k) { $(map[k]).textContent = t[k]; });
+  $('lInstallInfo2').innerHTML = t.installInfo2;
+  $('pasteArea').placeholder = t.placeholder;
+  $('pasteArea').setAttribute('aria-label', t.enterText);
+  $('installHintClose').setAttribute('aria-label', t.close);
 
-  var ps = document.getElementById('playerStatus');
-  if (ps && (!ps.textContent || ps.textContent === L.de.ready || ps.textContent === L.en.ready)) {
-    ps.textContent = t.ready;
-  }
+  var ps = $('playerStatus');
+  if (!running && (!ps.textContent || ps.textContent === L.de.ready || ps.textContent === L.en.ready)) ps.textContent = t.ready;
+  renderSaved();
+  updateCount();
   updateVoiceInfo();
+  buildVoiceSelect();
 }
 
 function setDictLang(btn) {
-  dictLang = btn.dataset.lang;
-  tessLang = btn.dataset.tess;
-  localStorage.setItem('dDictLang', dictLang);
+  dictLang = btn.getAttribute('data-lang');
+  tessLang = btn.getAttribute('data-tess');
+  store.set('dDictLang', dictLang);
   document.querySelectorAll('.lang-btn').forEach(function(b) {
-    b.classList.toggle('active', b === btn);
+    b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
   });
-  sentences = sentences.map(function(s) {
-    return { display: s.display, spoken: toSpoken(s.display) };
-  });
+  sentences.forEach(refreshSpoken);
+  if ($('sentenceList')) { $('sentenceList').setAttribute('lang', dictLang); }
+  buildVoiceSelect();
   updateVoiceInfo();
 }
 
 // ── SCREENS ───────────────────────────────────────────
 function showScreen(i) {
-  document.querySelectorAll('.screen').forEach(function(s,j) {
-    s.classList.toggle('active', j===i);
+  document.querySelectorAll('.screen').forEach(function(s, j) { s.classList.toggle('active', j === i); });
+  document.querySelectorAll('.nav-btn').forEach(function(b, j) {
+    if (j === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
-  document.querySelectorAll('.nav-btn').forEach(function(b,j) {
-    b.classList.toggle('active', j===i);
-  });
-  if (i===2) buildVoiceList();
 }
 
 // ── VOICE ─────────────────────────────────────────────
-function getBestVoice(lang) {
-  if (typeof speechSynthesis === 'undefined') return null;
-  var voices = speechSynthesis.getVoices();
-  if (!voices.length) return null;
-  var base = lang.split('-')[0];
-
-  // Score each voice
-  function score(v) {
-    var s = 0;
-    var n = v.name.toLowerCase();
-    if (n.indexOf('enhanced') >= 0) s += 100;
-    else if (n.indexOf('premium')  >= 0) s += 90;
-    else if (n.indexOf('google')   >= 0) s += 70;
-    else if (n.indexOf('natural')  >= 0) s += 60;
-    if (n.indexOf('compact') >= 0) s -= 50;
-    if (v.lang === lang)                  s += 50;
-    else if (v.lang.indexOf(base) === 0)  s += 10;
-    return s;
-  }
-
-  // Try exact locale first, then base language, then anything
-  var pool = voices.filter(function(v) { return v.lang === lang; });
-  if (!pool.length) pool = voices.filter(function(v) { return v.lang.indexOf(base) === 0; });
-  if (!pool.length) pool = voices;
-
-  pool = pool.slice().sort(function(a,b) { return score(b)-score(a); });
-  return pool[0] || null;
+var NOVELTY = ['albert','bad news','bahh','bells','boing','bubbles','cellos','good news','jester','organ','superstar','trinoids','whisper','wobble','zarvox','fred','junior','kathy','ralph','agnes','princess','hysterical','deranged'];
+function normLang(l) { return (l || '').replace('_', '-'); }
+function voiceScore(v, lang) {
+  var n = v.name.toLowerCase(), s = 0, vl = normLang(v.lang);
+  if (n.indexOf('premium') >= 0) s += 100;
+  else if (n.indexOf('enhanced') >= 0 || n.indexOf('erweitert') >= 0 || n.indexOf('verbessert') >= 0) s += 95;
+  else if (n.indexOf('neural') >= 0 || n.indexOf('natural') >= 0) s += 90;
+  else if (n.indexOf('siri') >= 0) s += 80;
+  else if (n.indexOf('google') >= 0) s += 70;
+  if (n.indexOf('online') >= 0) s += 5;
+  if (n.indexOf('compact') >= 0) s -= 40;
+  for (var i = 0; i < NOVELTY.length; i++) { if (n.indexOf(NOVELTY[i]) >= 0) { s -= 80; break; } }
+  if (vl === lang) s += 50;
+  return s;
 }
-
+function voicesFor(lang) {
+  if (!hasTTS) return [];
+  var base = lang.split('-')[0];
+  return speechSynthesis.getVoices().filter(function(v) { return normLang(v.lang).split('-')[0] === base; })
+    .sort(function(a, b) { return voiceScore(b, lang) - voiceScore(a, lang) || (a.name < b.name ? -1 : 1); });
+}
+function getVoice(lang) {
+  if (!hasTTS) return null;
+  var pool = voicesFor(lang);
+  if (!pool.length) return null;
+  var saved = store.get('dVoice_' + lang, '');
+  if (saved) {
+    for (var i = 0; i < pool.length; i++) { if (pool[i].voiceURI === saved || pool[i].name === saved) return pool[i]; }
+  }
+  return pool[0];
+}
 function updateVoiceInfo() {
-  var el = document.getElementById('voiceInfo');
+  var el = $('voiceInfo');
   if (!el) return;
-  var v = getBestVoice(dictLang);
+  var v = getVoice(dictLang);
   var t = L[uiLang];
   el.textContent = t.voiceUsing + (v ? v.name : t.voiceNone);
 }
-
-function buildVoiceList() {
-  var el = document.getElementById('voiceList');
-  if (!el) return;
-  if (typeof speechSynthesis === 'undefined') { el.textContent = '–'; return; }
-  var langs = ['de-DE','en-US','fr-FR','es-ES','it-IT'];
-  var flags  = {'de-DE':'🇩🇪','en-US':'🇬🇧','fr-FR':'🇫🇷','es-ES':'🇪🇸','it-IT':'🇮🇹'};
-  var html = '';
-  langs.forEach(function(l) {
-    var v = getBestVoice(l);
-    var n = v ? v.name.toLowerCase() : '';
-    var stars = (n.indexOf('enhanced')>=0||n.indexOf('premium')>=0) ? '⭐⭐⭐' :
-                (n.indexOf('google')>=0||n.indexOf('natural')>=0)   ? '⭐⭐'  : '⭐';
-    html += flags[l] + ' ' + (v ? v.name+' '+stars : '–') + '<br>';
+function buildVoiceSelect() {
+  var sel = $('voiceSelect');
+  if (!sel) return;
+  var t = L[uiLang];
+  var pool = voicesFor(dictLang);
+  var saved = store.get('dVoice_' + dictLang, '');
+  sel.innerHTML = '';
+  var o = document.createElement('option');
+  o.value = ''; o.textContent = t.voiceAuto; sel.appendChild(o);
+  pool.forEach(function(v) {
+    var op = document.createElement('option');
+    var n = v.name.toLowerCase();
+    var q = (n.indexOf('premium') >= 0 || n.indexOf('enhanced') >= 0 || n.indexOf('neural') >= 0 || n.indexOf('natural') >= 0) ? ' ⭐⭐⭐' :
+            (n.indexOf('google') >= 0 || n.indexOf('siri') >= 0) ? ' ⭐⭐' : '';
+    op.value = v.voiceURI || v.name;
+    op.textContent = v.name + ' (' + normLang(v.lang) + ')' + q;
+    sel.appendChild(op);
   });
-  el.innerHTML = html;
+  sel.value = saved;
+  if (sel.value !== saved) sel.value = '';
+}
+function voiceTest() {
+  if (!hasTTS) return;
+  cancelRun();
+  setRunning(false);
+  var sample = SAMPLES[dictLang] || SAMPLES['de-DE'];
+  var first = sample.match(/^[^.!?]+[.!?]/);
+  speak(first ? first[0] : sample);
 }
 
 // ── OCR ───────────────────────────────────────────────
+function loadScript(src) {
+  return new Promise(function(resolve, reject) {
+    var s = document.createElement('script');
+    s.src = src; s.async = true; s.crossOrigin = 'anonymous';
+    s.onload = resolve;
+    s.onerror = function() { reject(new Error('load')); };
+    document.head.appendChild(s);
+  });
+}
+
 function handlePhoto(e) {
   var file = e.target.files[0];
   if (!file) return;
-  var preview = document.getElementById('photoPreview');
-  preview.src = URL.createObjectURL(file);
+  var preview = $('photoPreview');
+  if (preview.getAttribute('data-url')) URL.revokeObjectURL(preview.getAttribute('data-url'));
+  var url = URL.createObjectURL(file);
+  preview.src = url; preview.setAttribute('data-url', url);
   preview.style.display = 'block';
   runOCR(file);
   e.target.value = '';
 }
 
+// Foto verkleinern und Kontrast strecken – schneller und zuverlässiger für die Erkennung
+function prepImage(file) {
+  return new Promise(function(resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function() {
+      try {
+        var w = img.naturalWidth, h = img.naturalHeight;
+        var sc = Math.min(1, 2200 / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * sc)); c.height = Math.max(1, Math.round(h * sc));
+        var x = c.getContext('2d');
+        x.drawImage(img, 0, 0, c.width, c.height);
+        var d = x.getImageData(0, 0, c.width, c.height), p = d.data, hist = new Array(256), i;
+        for (i = 0; i < 256; i++) hist[i] = 0;
+        for (i = 0; i < p.length; i += 4) {
+          var g = Math.round(0.299 * p[i] + 0.587 * p[i+1] + 0.114 * p[i+2]);
+          p[i] = p[i+1] = p[i+2] = g; hist[g]++;
+        }
+        var tot = p.length / 4, acc = 0, lo = 0, hi = 255;
+        for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > tot * 0.02) { lo = i; break; } }
+        acc = 0;
+        for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc > tot * 0.02) { hi = i; break; } }
+        if (hi - lo > 30) {
+          var k = 255 / (hi - lo);
+          for (i = 0; i < p.length; i += 4) {
+            var v = (p[i] - lo) * k; v = v < 0 ? 0 : (v > 255 ? 255 : v);
+            p[i] = p[i+1] = p[i+2] = v;
+          }
+        }
+        x.putImageData(d, 0, 0);
+        c.toBlob(function(b) { URL.revokeObjectURL(url); resolve(b || file); }, 'image/png');
+      } catch (err) { URL.revokeObjectURL(url); resolve(file); }
+    };
+    img.onerror = function() { URL.revokeObjectURL(url); resolve(file); };
+    img.src = url;
+  });
+}
+
+function cleanOcr(t) {
+  return t.replace(/\r/g, '')
+    .replace(/([A-Za-z\u00C0-\u017F])-\n([a-z\u00DF\u00E0-\u00FF])/g, '$1$2')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\n{2,}/g, '\n\n')
+    .replace(/([^\n])\n(?!\n)/g, '$1 ')
+    .trim();
+}
+
 function runOCR(file) {
   var t  = L[uiLang];
-  var st = document.getElementById('ocrStatus');
-  var pw = document.getElementById('ocrWrap');
-  var pf = document.getElementById('ocrFill');
-  st.style.color = 'var(--green)';
-  st.textContent = t.ocrRunning;
+  var st = $('ocrStatus'), pw = $('ocrWrap'), pf = $('ocrFill');
+  function fail(msg) {
+    st.textContent = msg; st.classList.add('err');
+    setTimeout(function() { pw.style.display = 'none'; }, 1500);
+  }
+  st.classList.remove('err');
+  st.textContent = t.ocrLoading;
   pw.style.display = 'block';
   pf.style.width = '0%';
 
-  Tesseract.recognize(file, tessLang, {
-    logger: function(m) {
-      if (m.status === 'recognizing text') {
-        var p = Math.round((m.progress||0)*100);
-        pf.style.width = p+'%';
-        st.textContent = t.ocrProgress(p);
+  var ready = (typeof Tesseract !== 'undefined') ? Promise.resolve() :
+    loadScript('https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js');
+
+  ready.then(function() {
+    st.textContent = t.ocrRunning;
+    return prepImage(file);
+  }).then(function(img) {
+    return Tesseract.recognize(img, tessLang, {
+      logger: function(m) {
+        if (m.status === 'recognizing text') {
+          var p = Math.round((m.progress || 0) * 100);
+          pf.style.width = p + '%';
+          st.textContent = t.ocrProgress(p);
+        }
       }
-    }
+    });
   }).then(function(result) {
     pf.style.width = '100%';
-    var text = result.data.text.trim();
+    var text = cleanOcr(result.data.text || '');
     if (text) {
-      document.getElementById('pasteArea').value = text;
+      $('pasteArea').value = text;
+      store.set('dText', text);
+      updateCount();
       st.textContent = t.ocrDone;
     } else {
-      st.textContent = t.ocrEmpty;
-      st.style.color = '#c9184a';
+      st.textContent = t.ocrEmpty; st.classList.add('err');
     }
-    setTimeout(function() { pw.style.display='none'; }, 1500);
+    setTimeout(function() { pw.style.display = 'none'; }, 1500);
   }).catch(function(err) {
-    st.textContent = t.ocrErr(err.message);
-    st.style.color = '#c9184a';
-    setTimeout(function() { pw.style.display='none'; }, 1500);
+    fail(err && err.message === 'load' ? t.ocrLoadErr : t.ocrErr(err && err.message ? err.message : '?'));
   });
 }
 
 // ── TEXT ──────────────────────────────────────────────
 function loadSample() {
-  document.getElementById('pasteArea').value = SAMPLES[dictLang] || SAMPLES['de-DE'];
-  document.getElementById('ocrStatus').textContent = '';
+  $('pasteArea').value = SAMPLES[dictLang] || SAMPLES['de-DE'];
+  store.set('dText', $('pasteArea').value);
+  $('ocrStatus').textContent = '';
+  updateCount();
+}
+
+function clearText() {
+  if ($('pasteArea').value && !confirm(L[uiLang].clearConfirm)) return;
+  $('pasteArea').value = '';
+  store.set('dText', '');
+  $('ocrStatus').textContent = '';
+  $('photoPreview').style.display = 'none';
+  updateCount();
+  $('pasteArea').focus();
 }
 
 function loadText() {
-  var raw = document.getElementById('pasteArea').value.trim();
+  var raw = $('pasteArea').value.trim();
   if (!raw) { alert(L[uiLang].noText); return; }
   showScreen(1);
   parseSentences(raw);
 }
 
-function parseSentences(text) {
-  var parts = text.match(/[^.!?]+[.!?]+/g);
-  sentences = (parts || [text]).map(function(s) { return s.trim(); })
-    .filter(function(s) { return s.length > 3; })
-    .map(function(s) { return { display: s, spoken: toSpoken(s) }; });
+// Typografische Anführungszeichen und Auslassungspunkte vereinheitlichen
+function normalizeText(text) {
+  var open = true, isDe = dictLang === 'de-DE';
+  return text.replace(/\.{3,}/g, '…').replace(/ -- /g, ' – ')
+    .replace(/"/g, function() {
+      var r = open ? (isDe ? '„' : '“') : (isDe ? '“' : '”');
+      open = !open; return r;
+    });
+}
 
-  buildList();
-  document.getElementById('playerEmpty').style.display   = 'none';
-  document.getElementById('playerContent').style.display = 'block';
-  document.getElementById('progressFill').style.width    = '0';
-  document.getElementById('playerStatus').textContent    = L[uiLang].ready;
-  currentIdx = -1;
-  document.getElementById('btnRepeat').disabled = true;
-  document.getElementById('btnStop').disabled   = true;
-  document.getElementById('btnStart').disabled  = false;
-  updateVoiceInfo();
+var ABBR = /^(ca|nr|dr|prof|hr|fr|str|vgl|evtl|ggf|ggfs|inkl|max|mio|mrd|tel|sog|bspw|bsp|zzgl|mr|mrs|ms|st|vs|sr|sra|mme|mlle|approx|dept)$/;
+function isBoundary(before, punct, rest) {
+  if (rest === '') return true;
+  var next = rest.charAt(0);
+  if (next !== next.toUpperCase()) return false;          // Kleinbuchstabe: Satz geht weiter
+  if (punct === '.') {
+    var m = before.match(/(\S+)$/);
+    var tok = (m ? m[1] : '').replace(/^[„“”"»«'‘(\[]+/, '');
+    if (/^\d{1,2}$/.test(tok)) return false;              // "am 3. Mai"
+    if (/^[A-Za-z\u00C0-\u017F]$/.test(tok)) return false; // "z. B.", Initialen
+    if (ABBR.test(tok.toLowerCase())) return false;
+  }
+  return true;
+}
+function splitParagraph(p) {
+  var res = [], start = 0, re = /[.!?…]+["“”»«'’)\]]*(\s+|$)/g, m;
+  while ((m = re.exec(p)) !== null) {
+    var end = m.index + m[0].length;
+    var punct = m[0].replace(/["“”»«'’)\]\s]+$/, '');
+    if (isBoundary(p.slice(start, m.index), punct, p.slice(end))) {
+      res.push(p.slice(start, end).trim());
+      start = end;
+    }
+    if (m[0].length === 0) re.lastIndex++;
+  }
+  var tail = p.slice(start).trim();
+  if (tail) res.push(tail);
+  return res;
+}
+function splitSentences(raw) {
+  var out = [];
+  raw.replace(/\r/g, '').split(/\n\s*\n/).forEach(function(p) {
+    p = p.replace(/\s*\n\s*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+    if (!p) return;
+    splitParagraph(p).forEach(function(s, si) {
+      if (!/[A-Za-z0-9\u00C0-\u024F]/.test(s)) return;
+      out.push({ text: s, newPara: out.length > 0 && si === 0 });
+    });
+  });
+  return out;
+}
+function countWords(s) { return s.split(/\s+/).filter(function(w) { return /[A-Za-z0-9\u00C0-\u024F]/.test(w); }).length; }
+
+// Sinnschritte: an Komma, Strichpunkt, Doppelpunkt trennen, zu kurze Teile zusammenfügen
+function makeChunks(text) {
+  var parts = [], re = /[,;:]["“”»«'’)\]]*\s+/g, last = 0, m;
+  while ((m = re.exec(text)) !== null) {
+    parts.push(text.slice(last, m.index + m[0].length).trim());
+    last = m.index + m[0].length;
+  }
+  parts.push(text.slice(last).trim());
+  parts = parts.filter(function(x) { return x; });
+  var merged = [];
+  for (var i = 0; i < parts.length; i++) {
+    var cur = parts[i];
+    if (merged.length && countWords(merged[merged.length - 1]) < 3) merged[merged.length - 1] += ' ' + cur;
+    else merged.push(cur);
+  }
+  if (merged.length > 1 && countWords(merged[merged.length - 1]) < 3) {
+    var lastPart = merged.pop();
+    merged[merged.length - 1] += ' ' + lastPart;
+  }
+  return merged.map(function(x) { return { text: x, spoken: '' }; });
 }
 
 function toSpoken(text) {
-  if (!punctOn) return text.replace(/[,.!?;:]/g, '');
-  var p = PUNCT[dictLang] || PUNCT['de-DE'];
-  return text
-    .replace(/,/g,  p[','])
-    .replace(/\./g, p['.'])
-    .replace(/!/g,  p['!'])
-    .replace(/\?/g, p['?'])
-    .replace(/;/g,  p[';'])
-    .replace(/:/g,  p[':'])
-    .replace(/\s{2,}/g, ' ').trim();
+  if (!punctOn) return text;
+  var P = PUNCT[dictLang] || PUNCT['de-DE'];
+  var Q = dictLang === 'de-DE' ? QUOTE_DE : QUOTE_OTHER;
+  var out = '';
+  for (var i = 0; i < text.length; i++) {
+    var c = text.charAt(i), prev = text.charAt(i - 1), next = text.charAt(i + 1), w = null;
+    if (Q.o.indexOf(c) >= 0) w = P.qo;
+    else if (Q.c.indexOf(c) >= 0) w = P.qc;
+    else if (c === '–' || c === '—') { if (/\s/.test(prev) || /\s/.test(next)) w = P[c]; }
+    else if ((c === ',' || c === '.') && /\d/.test(prev) && /\d/.test(next)) w = null;
+    else if (P[c] && c !== 'qo' && c !== 'qc' && c !== 'para') w = P[c];
+    out += w ? ' ' + w + ' ' : c;
+  }
+  return out.replace(/\s{2,}/g, ' ').trim();
+}
+
+function refreshSpoken(s) {
+  var P = PUNCT[dictLang] || PUNCT['de-DE'];
+  s.chunks.forEach(function(c) { c.spoken = toSpoken(c.text); });
+  if (s.newPara && punctOn && s.chunks.length) s.chunks[0].spoken = P.para + '. ' + s.chunks[0].spoken;
+}
+
+function makeSentence(text, newPara) {
+  var s = { display: text, newPara: newPara, words: countWords(text), chunks: makeChunks(text) };
+  refreshSpoken(s);
+  return s;
+}
+
+function parseSentences(raw) {
+  stopDiktat(true);
+  sentences = splitSentences(normalizeText(raw)).map(function(x) { return makeSentence(x.text, x.newPara); });
+  if (!sentences.length) { alert(L[uiLang].noText); return; }
+  buildList();
+  $('playerEmpty').style.display = 'none';
+  $('playerContent').style.display = 'block';
+  setProgress(0);
+  $('playerStatus').textContent = L[uiLang].ready;
+  currentIdx = -1;
+  setRunning(false);
+  updateVoiceInfo();
+}
+
+function updateCount() {
+  var el = $('textCount');
+  if (!el) return;
+  var raw = $('pasteArea').value.trim();
+  if (!raw) { el.textContent = ''; return; }
+  var ss = splitSentences(normalizeText(raw)), words = 0, sec = 0, t = L[uiLang];
+  ss.forEach(function(s) {
+    var w = countWords(s.text); words += w;
+    var read = w * 0.42 / rate;
+    sec += read * repeats + 0.9 * (repeats - 1) + (autoPause ? Math.max(2.5, 1.5 + w * secPerWord) : writePause / 1000);
+    if (introOn) sec += read + 0.35;
+    sec += read + 0.4;
+  });
+  el.textContent = t.counter(ss.length, words, Math.max(1, Math.round(sec / 60)));
 }
 
 function buildList() {
-  var ol = document.getElementById('sentenceList');
+  var ol = $('sentenceList');
   ol.innerHTML = '';
+  ol.setAttribute('lang', dictLang);
   ol.classList.toggle('hide-mode', hideMode);
   sentences.forEach(function(s, i) {
     var li = document.createElement('li');
-    li.innerHTML = s.display + '<span class="s-badge" id="sb'+i+'"></span>';
+    li.appendChild(document.createTextNode(s.display));
+    var b = document.createElement('span');
+    b.className = 's-badge'; b.id = 'sb' + i; b.setAttribute('aria-hidden', 'true');
+    li.appendChild(b);
+    li.tabIndex = hideMode ? -1 : 0;
+    li.setAttribute('role', 'button');
     li.onclick = function() { if (!hideMode) jumpTo(i); };
+    li.onkeydown = function(ev) { if ((ev.key === 'Enter' || ev.key === ' ') && !hideMode) { ev.preventDefault(); jumpTo(i); } };
     ol.appendChild(li);
   });
 }
+function badge(i) { return $('sb' + i); }
+function setBadge(i, txt) { var b = badge(i); if (b) b.textContent = txt; }
+function clearBadges() { for (var i = 0; i < sentences.length; i++) setBadge(i, ''); }
 
-function badge(i) { return document.getElementById('sb'+i); }
-
+function setProgress(pct) {
+  $('progressFill').style.width = pct + '%';
+  $('progressBar').setAttribute('aria-valuenow', Math.round(pct));
+}
 function setActive(i) {
-  var items = document.getElementById('sentenceList').children;
-  for (var j=0; j<items.length; j++) {
-    items[j].classList.toggle('active', j===i);
-    items[j].classList.toggle('done',   j<i);
+  var items = $('sentenceList').children;
+  for (var j = 0; j < items.length; j++) {
+    items[j].classList.toggle('active', j === i);
+    items[j].classList.toggle('done', j < i);
   }
-  if (i>=0 && items[i]) items[i].scrollIntoView({ behavior:'smooth', block:'nearest' });
-  document.getElementById('progressFill').style.width = (Math.max(0,i)/sentences.length*100)+'%';
+  if (i >= 0 && items[i]) items[i].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setProgress(sentences.length ? Math.max(0, i) / sentences.length * 100 : 0);
 }
 
 // ── TTS ───────────────────────────────────────────────
 function speak(text) {
   return new Promise(function(resolve) {
-    if (typeof speechSynthesis === 'undefined') { resolve(); return; }
+    if (!hasTTS) { resolve(); return; }
     var u = new SpeechSynthesisUtterance(text);
-    u.lang  = dictLang;
-    u.rate  = rate;
-    u.pitch = 1.0;
-    var v = getBestVoice(dictLang);
+    u.lang = dictLang; u.rate = rate; u.pitch = 1.0;
+    var v = getVoice(dictLang);
     if (v) u.voice = v;
-    u.onend   = resolve;
-    u.onerror = resolve;
+    var done = false, wd;
+    function fin() { if (done) return; done = true; clearTimeout(wd); resolve(); }
+    u.onend = fin; u.onerror = fin;
+    // Absicherung: manche Browser feuern "end" nie (z. B. nach cancel())
+    wd = setTimeout(fin, (4000 + text.length * 250 / rate) * TIME_SCALE);
+    lastUtter = u;                       // Referenz halten (Chrome entsorgt sonst laufende Utterances)
     speechSynthesis.speak(u);
   });
 }
+function cancelSpeech() { if (hasTTS) speechSynthesis.cancel(); }
 
 function wait(ms) {
-  return new Promise(function(res) { setTimeout(res, ms); });
+  return new Promise(function(res) {
+    var w = { r: res };
+    w.t = setTimeout(function() { waiters = waiters.filter(function(x) { return x !== w; }); res(); }, ms * TIME_SCALE);
+    waiters.push(w);
+  });
+}
+function flushWaiters() {
+  var ws = waiters; waiters = [];
+  ws.forEach(function(w) { clearTimeout(w.t); w.r(); });
+}
+function cancelRun() { runId++; cancelSpeech(); flushWaiters(); }
+
+function acquireWake() {
+  if (!('wakeLock' in navigator) || wakeLock) return;
+  navigator.wakeLock.request('screen').then(function(l) {
+    wakeLock = l;
+    l.addEventListener('release', function() { wakeLock = null; });
+  }).catch(function() {});
+}
+function releaseWake() {
+  if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+}
+
+function setRunning(on) {
+  running = on;
+  $('btnStart').disabled  = on;
+  $('btnStop').disabled   = !on;
+  $('btnNext').disabled   = !on;
+  $('btnRepeat').disabled = currentIdx < 0;
+  if (!on) releaseWake();
+}
+
+function pauseFor(s) {
+  if (!autoPause) return writePause;
+  return Math.round(Math.max(2500, 1500 + s.words * secPerWord * 1000));
+}
+
+function readOnce(s, my) {
+  return (async function() {
+    for (var c = 0; c < s.chunks.length; c++) {
+      if (my !== runId) return;
+      await speak(s.chunks[c].spoken);
+      if (my !== runId) return;
+      if (c < s.chunks.length - 1) await wait(CHUNK_GAP);
+    }
+  })();
 }
 
 // ── DIKTAT ────────────────────────────────────────────
-function startDiktat() {
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-  for (var i=0; i<sentences.length; i++) { if (badge(i)) badge(i).textContent=''; }
-  buildList();
-  runFrom(0);
+function startRun(idx, intro) {
+  var busy = hasTTS && (speechSynthesis.speaking || speechSynthesis.pending);
+  cancelRun();
+  var my = runId;
+  setRunning(true);
+  acquireWake();
+  if (busy) setTimeout(function() { if (my === runId) dictate(my, idx, intro); }, 90);
+  else dictate(my, idx, intro);   // direkt im Klick-Ereignis starten (iOS verlangt das für die erste Sprachausgabe)
 }
 
-async function runFrom(startIdx) {
-  var t = L[uiLang];
-  stopReq = false;
-  document.getElementById('btnStart').disabled  = true;
-  document.getElementById('btnStop').disabled   = false;
-  document.getElementById('btnRepeat').disabled = true;
+async function dictate(my, idx, intro) {
+  var t = L[uiLang], n = sentences.length, i, r;
 
-  for (var i = startIdx; i < sentences.length; i++) {
-    if (stopReq) break;
-    currentIdx = i;
-    setActive(i);
-
-    for (var r = 1; r <= repeats; r++) {
-      if (stopReq) break;
-      if (badge(i)) badge(i).textContent = r+'/'+repeats;
-      document.getElementById('playerStatus').textContent = t.sentStatus(i+1, sentences.length, r, repeats);
-      await speak(sentences[i].spoken);
-      if (r < repeats && !stopReq) await wait(1000);
-    }
-    if (stopReq) break;
-    if (badge(i)) badge(i).textContent = '✓';
-
-    if (i < sentences.length-1 && !stopReq) {
-      document.getElementById('playerStatus').textContent = t.writing((writePause/1000).toFixed(1));
-      await wait(writePause);
-    }
-  }
-
-  if (!stopReq) {
+  if (intro && introOn) {
     setActive(-1);
-    await wait(600);
-    document.getElementById('playerStatus').textContent = t.finalRead;
-    for (var s=0; s<sentences.length; s++) {
-      if (stopReq) break;
-      await speak(sentences[s].spoken);
-      await wait(400);
+    for (i = 0; i < n; i++) {
+      $('playerStatus').textContent = t.introStatus(i + 1, n);
+      await speak(sentences[i].display);
+      if (my !== runId) return;
+      await wait(350);
+      if (my !== runId) return;
     }
-    if (!stopReq) {
-      document.getElementById('playerStatus').textContent = t.finished;
-      document.getElementById('progressFill').style.width = '100%';
-    }
+    await wait(800);
+    if (my !== runId) return;
   }
 
-  document.getElementById('btnStart').disabled  = false;
-  document.getElementById('btnStop').disabled   = true;
-  document.getElementById('btnRepeat').disabled = currentIdx < 0;
+  for (i = idx; i < n; i++) {
+    currentIdx = i;
+    $('btnRepeat').disabled = false;
+    setActive(i);
+    for (r = 1; r <= repeats; r++) {
+      setBadge(i, r + '/' + repeats);
+      $('playerStatus').textContent = t.sentStatus(i + 1, n, r, repeats);
+      await readOnce(sentences[i], my);
+      if (my !== runId) return;
+      if (r < repeats) { await wait(900); if (my !== runId) return; }
+    }
+    setBadge(i, '✓');
+    $('playerStatus').textContent = t.writing((pauseFor(sentences[i]) / 1000).toFixed(1));
+    await wait(pauseFor(sentences[i]));
+    if (my !== runId) return;
+  }
+
+  setActive(-1);
+  await wait(600);
+  if (my !== runId) return;
+  $('playerStatus').textContent = t.finalRead;
+  for (i = 0; i < n; i++) {
+    await speak(sentences[i].display);
+    if (my !== runId) return;
+    await wait(400);
+    if (my !== runId) return;
+  }
+  $('playerStatus').textContent = t.finished;
+  setProgress(100);
+  setRunning(false);
 }
 
-function stopDiktat() {
-  stopReq = true;
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-  document.getElementById('playerStatus').textContent = L[uiLang].stopped;
-  document.getElementById('btnStart').disabled  = false;
-  document.getElementById('btnStop').disabled   = true;
-  document.getElementById('btnRepeat').disabled = currentIdx < 0;
+function startDiktat() {
+  if (!sentences.length) return;
+  clearBadges();
+  buildList();
+  startRun(0, true);
+}
+
+function stopDiktat(silent) {
+  cancelRun();
+  setRunning(false);
+  if (silent !== true) $('playerStatus').textContent = L[uiLang].stopped;
 }
 
 function repeatCurrent() {
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-  runFrom(currentIdx);
+  if (currentIdx < 0) return;
+  setBadge(currentIdx, '');
+  startRun(currentIdx, false);
+}
+
+function nextSentence() {
+  if (!running) return;
+  if (currentIdx >= 0) setBadge(currentIdx, '✓');
+  startRun(Math.min(currentIdx + 1, sentences.length), false);
 }
 
 function jumpTo(i) {
-  if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel();
-  stopReq = true;
-  setTimeout(function() {
-    for (var j=0; j<sentences.length; j++) { if (badge(j)) badge(j).textContent=''; }
-    buildList();
-    runFrom(i);
-  }, 150);
+  clearBadges();
+  startRun(i, false);
+}
+
+// ── SAVED TEXTS ───────────────────────────────────────
+function getSaved() {
+  try { var a = JSON.parse(store.get('dSaved', '[]')); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+}
+function setSaved(a) { store.set('dSaved', JSON.stringify(a)); }
+
+function saveText() {
+  var txt = $('pasteArea').value.trim(), t = L[uiLang];
+  if (!txt) { alert(t.noText); return; }
+  var list = getSaved().filter(function(x) { return !(x.text === txt && x.lang === dictLang); });
+  if (list.length >= MAX_SAVED) { alert(t.saveFull); return; }
+  list.unshift({ lang: dictLang, text: txt, ts: Date.now() });
+  setSaved(list);
+  renderSaved();
+  var b = $('lSaveBtn'); b.textContent = t.saved;
+  setTimeout(function() { b.textContent = L[uiLang].saveBtn; }, 1500);
+}
+
+function renderSaved() {
+  var list = getSaved(), box = $('savedList'), t = L[uiLang];
+  $('savedCard').style.display = list.length ? 'block' : 'none';
+  box.innerHTML = '';
+  var flags = { 'de-DE': '🇩🇪', 'en-US': '🇬🇧', 'fr-FR': '🇫🇷', 'es-ES': '🇪🇸', 'it-IT': '🇮🇹' };
+  list.forEach(function(x, i) {
+    var row = document.createElement('div'); row.className = 'saved-item';
+    var tt = document.createElement('span'); tt.className = 't';
+    tt.textContent = (flags[x.lang] || '') + ' ' + x.text.replace(/\s+/g, ' ').slice(0, 60);
+    var bl = document.createElement('button'); bl.type = 'button'; bl.textContent = t.load;
+    bl.onclick = function() { loadSaved(i); };
+    var bd = document.createElement('button'); bd.type = 'button'; bd.className = 'del'; bd.textContent = t.del;
+    bd.onclick = function() { var a = getSaved(); a.splice(i, 1); setSaved(a); renderSaved(); };
+    row.appendChild(tt); row.appendChild(bl); row.appendChild(bd);
+    box.appendChild(row);
+  });
+}
+
+function loadSaved(i) {
+  var x = getSaved()[i];
+  if (!x) return;
+  var btn = document.querySelector('.lang-btn[data-lang="' + x.lang + '"]');
+  if (btn) setDictLang(btn);
+  $('pasteArea').value = x.text;
+  store.set('dText', x.text);
+  updateCount();
+  $('pasteArea').scrollIntoView({ block: 'center' });
 }
 
 // ── SETTINGS ──────────────────────────────────────────
 function setRepeat(v) {
   repeats = v;
-  document.querySelectorAll('.rep-btn').forEach(function(b, i) {
-    b.classList.toggle('active', i+1 === v);
-  });
-  localStorage.setItem('dRep', v);
+  store.set('dRep', v);
+  syncSettingsUi();
 }
-
 function togglePunct() {
   punctOn = !punctOn;
-  document.getElementById('punctToggle').className = 'toggle'+(punctOn?' on':'');
-  localStorage.setItem('dPunct', punctOn);
-  sentences = sentences.map(function(s) {
-    return { display: s.display, spoken: toSpoken(s.display) };
-  });
+  store.set('dPunct', punctOn);
+  sentences.forEach(refreshSpoken);
+  syncSettingsUi();
 }
-
 function toggleHide() {
   hideMode = !hideMode;
-  document.getElementById('hideToggle').className = 'toggle'+(hideMode?' on':'');
-  localStorage.setItem('dHide', hideMode);
-  document.getElementById('sentenceList').classList.toggle('hide-mode', hideMode);
+  store.set('dHide', hideMode);
+  setSwitch('hideToggle', hideMode);
+  if (sentences.length) {
+    var ol = $('sentenceList');
+    ol.classList.toggle('hide-mode', hideMode);
+    for (var j = 0; j < ol.children.length; j++) ol.children[j].tabIndex = hideMode ? -1 : 0;
+  }
 }
 </script>
 </body>
