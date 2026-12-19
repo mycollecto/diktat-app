@@ -18,7 +18,7 @@ Sprachen: Deutsch, Englisch, Französisch, Spanisch, Italienisch. Oberfläche: D
 ## Text eingeben
 
 - Eintippen oder einfügen
-- **Foto / Bild**: Texterkennung (Tesseract.js) direkt auf dem Gerät, nur für gedruckten Text. Das Foto wird nicht hochgeladen; beim ersten Mal werden einmalig die Sprachdaten geladen.
+- **Foto / Bild**: Texterkennung direkt auf dem Gerät mit PaddleOCR (PP-OCRv6, Apache-2.0, ONNX Runtime/WebAssembly), nur für gedruckten Text. Modelle und Laufzeit liegen in `ocr/` auf dieser Seite, das Foto wird nicht hochgeladen. Beim ersten Foto werden einmalig ca. 15 MB geladen. Rückfall bei sehr alten Browsern: Tesseract.js.
 - Beste Qualität auf dem Handy: mit der Kamera-App fotografieren → Textsymbol tippen → Alles kopieren → einfügen
 - Texte lassen sich speichern (bis 20, nur lokal)
 

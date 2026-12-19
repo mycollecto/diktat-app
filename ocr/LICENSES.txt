@@ -1,0 +1,5 @@
+Third-party components in this folder:
+- @paddleocr/paddleocr-js (paddle.js, worker-entry.js): Apache License 2.0, https://github.com/PaddlePaddle/PaddleOCR
+- PP-OCRv6 tiny models (*.tar): Apache License 2.0, PaddlePaddle / Baidu
+- ONNX Runtime Web (ort/*): MIT License, Microsoft
+- OpenCV.js (bundled in worker-entry.js): Apache License 2.0
